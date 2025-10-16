@@ -1,0 +1,14 @@
+module fr.centralesupelec.biblio {
+    requires javafx.controls;
+    requires javafx.fxml;
+    requires javafx.web;
+
+    requires org.controlsfx.controls;
+    requires com.dlsc.formsfx;
+    requires org.kordamp.ikonli.javafx;
+    requires java.sql;
+    //requires eu.hansolo.tilesfx;
+
+    opens fr.centralesupelec.biblio to javafx.fxml;
+    exports fr.centralesupelec.biblio;
+}
