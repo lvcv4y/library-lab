@@ -207,7 +207,7 @@ CREATE TABLE `author_book` (
 );
 
 -- -----------------------------
--- Sample data for library DB
+-- Sample data for debugging
 -- -----------------------------
 
 -- admin_permission
