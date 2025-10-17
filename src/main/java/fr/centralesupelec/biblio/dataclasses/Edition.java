@@ -4,8 +4,9 @@ import java.util.List;
 
 public record Edition(
         String isbn,
-        Book book,
+        String editor,
         int releaseYear,
+        Book book,
         List<Contributor> contributors
 ) {
 }

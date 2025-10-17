@@ -5,7 +5,7 @@ import java.util.List;
 public record Book(
         int id,
         String title,
-        int firstYearRelease,
+        int firstReleaseYear,
         List<Writer> authors,
         List<String> keywords
 ) {

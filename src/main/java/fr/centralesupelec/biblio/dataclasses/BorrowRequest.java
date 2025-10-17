@@ -5,7 +5,8 @@ import java.util.Date;
 public record BorrowRequest(
         int id,
         Date sentDate,
-        User user,
-        Edition edition
+        String status,
+        Edition edition,
+        User user
 ) {
 }

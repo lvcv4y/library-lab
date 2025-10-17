@@ -6,8 +6,8 @@ public record BlacklistSanction(
         int id,
         Date start,
         Date end,
-        User user,
-        String description
+        String description,
+        User user
 ) {
 
 }
