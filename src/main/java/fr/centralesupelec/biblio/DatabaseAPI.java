@@ -1,5 +1,7 @@
 package fr.centralesupelec.biblio;
 
+import fr.centralesupelec.biblio.dataclasses.DatabaseTables;
+
 import java.sql.*;
 
 public class DatabaseAPI {
@@ -53,6 +55,26 @@ public class DatabaseAPI {
             return this.connection.prepareStatement(query);
         } catch (SQLException e) {
             throw new RuntimeException("Could not create prepared statement.", e);
+        }
+    }
+
+    private ResultSet getEntryFromId(DatabaseTables table, int id) throws SQLException {
+        try(
+                PreparedStatement statement = prepareStatement("SELECT * FROM " + table + " WHERE id = ?")
+        ) {
+            statement.setInt(1, id);
+            return statement.executeQuery();
+        }
+    }
+
+    private ResultSet getEntryFromId(String isbn) throws SQLException {
+        try(
+                PreparedStatement statement = prepareStatement(
+                        "SELECT * FROM " + DatabaseTables.EDITIONS.getSqlName() + " WHERE isbn = ?"
+                )
+        ) {
+            statement.setString(1, isbn);
+            return statement.executeQuery();
         }
     }
 }
