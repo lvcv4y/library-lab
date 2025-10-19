@@ -7,8 +7,11 @@ module fr.centralesupelec.biblio {
     requires com.dlsc.formsfx;
     requires org.kordamp.ikonli.javafx;
     requires java.sql;
+    requires java.sql.rowset;
+    requires java.smartcardio;
     //requires eu.hansolo.tilesfx;
 
     opens fr.centralesupelec.biblio to javafx.fxml;
     exports fr.centralesupelec.biblio;
+    exports fr.centralesupelec.biblio.dataclasses;
 }

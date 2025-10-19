@@ -5,6 +5,7 @@ import fr.centralesupelec.biblio.dataclasses.*;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 
@@ -29,9 +30,8 @@ public class DatabaseAPI {
         T apply(ResultSet rs) throws SQLException;
     }
 
-
+    // Mapper definition
     private static final Map<Class<?>, RowMapper<?>> mappers = new HashMap<>();
-
 
     static {
         /*
@@ -83,8 +83,8 @@ public class DatabaseAPI {
                 rs.getInt(1),
                 rs.getString(2),
                 rs.getInt(3),
-                new ArrayList<>(), // TODO Many-to-Many keywords
-                new ArrayList<>()  // TODO Many-to-Many Writers
+                instance.getWritersOfBook(rs.getInt(1)),
+                instance.getKeywordsOfBook(rs.getInt(1))
         ));
 
         mappers.put(Edition.class, (RowMapper<Edition>) rs -> new Edition(
@@ -92,7 +92,7 @@ public class DatabaseAPI {
                 rs.getString(2),
                 rs.getInt(3),
                 instance.getById(rs.getInt(4), Book.class),
-                new ArrayList<>() // TODO Many-to-Many Contributors
+                instance.getContributorsOfEdition(rs.getString(1))
         ));
 
         mappers.put(PhysicalBook.class, (RowMapper<PhysicalBook>) rs -> new PhysicalBook(
@@ -191,6 +191,81 @@ public class DatabaseAPI {
                 return lambda.apply(rs);
             else
                 return null; // Value returned when id not found, maybe throwing an error might be better
+        }
+    }
+    
+    public List<Contributor> getContributorsOfEdition(String isbn) {
+        try(
+                PreparedStatement stmt = prepareStatement(
+                        // Only select the Contributor columns so we can instantiate it using the same mapper
+                        "SELECT id, first_name, last_name FROM " + DatabaseTables.CONTRIBUTIONS.getSqlName() +
+                                " INNER JOIN " + DatabaseTables.CONTRIBUTORS.getSqlName() + " ON contributor = id " +
+                                " WHERE isbn = ?"
+                )
+        ){
+            stmt.setString(1, isbn);
+            ResultSet rs =  stmt.executeQuery();
+
+            List<Contributor> contributors = new ArrayList<>();
+
+            while(rs.next())
+                contributors.add((Contributor) mappers.get(Contributor.class).apply(rs));
+
+            return contributors;
+            
+        } catch(SQLException e){
+            System.out.println("Error getting contributors of edition " + isbn);
+            return null;
+        }
+    }
+
+    public List<String> getKeywordsOfBook(int bookId) {
+        try(
+                PreparedStatement stmt = prepareStatement(
+                        // Only select the Contributor columns so we can instantiate it using the same mapper
+                        "SELECT word FROM " + DatabaseTables.BOOK_KEYWORD.getSqlName() +
+                                " INNER JOIN " + DatabaseTables.KEYWORDS.getSqlName() + " ON keyword = id " +
+                                " WHERE book = ?"
+                )
+        ){
+            stmt.setInt(1, bookId);
+            ResultSet rs =  stmt.executeQuery();
+
+            List<String> keywords = new ArrayList<>();
+
+            while(rs.next())
+                keywords.add(rs.getString(1));
+
+            return keywords;
+
+        } catch(SQLException e){
+            System.out.println("Error getting keywords of book " + bookId);
+            return null;
+        }
+    }
+
+    public List<Writer> getWritersOfBook(int bookId) {
+        try(
+                PreparedStatement stmt = prepareStatement(
+                        // Only select the Contributor columns so we can instantiate it using the same mapper
+                        "SELECT id, first_name, last_name, birthdate FROM " + DatabaseTables.AUTHOR_BOOK.getSqlName() +
+                                " INNER JOIN " + DatabaseTables.WRITERS.getSqlName() + " ON writer = id " +
+                                " WHERE book = ?"
+                )
+        ){
+            stmt.setInt(1, bookId);
+            ResultSet rs =  stmt.executeQuery();
+
+            List<Writer> authors = new ArrayList<>();
+
+            while(rs.next())
+                authors.add((Writer) mappers.get(Writer.class).apply(rs));
+
+            return authors;
+
+        } catch(SQLException e){
+            System.out.println("Error getting writers of book " + bookId);
+            return null;
         }
     }
 
