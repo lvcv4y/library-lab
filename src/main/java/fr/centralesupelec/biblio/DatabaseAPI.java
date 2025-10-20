@@ -1,6 +1,9 @@
 package fr.centralesupelec.biblio;
 
+// import fr.centralesupelec.biblio.search_dataclasses.SearchBookByTitle;
 import fr.centralesupelec.biblio.sql_dataclasses.*;
+import fr.centralesupelec.biblio.sql_tables.DatabaseTables;
+import fr.centralesupelec.biblio.sql_tables.SqlTable;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -41,82 +44,82 @@ public class DatabaseAPI {
 
         /* "Simple" tables, without foreign keys */
         mappers.put(Writer.class, (RowMapper<Writer>) rs -> new Writer(
-                rs.getInt(1),
-                rs.getString(2),
-                rs.getString(3),
-                rs.getDate(4)
+                rs.getInt(DatabaseTables.WRITERS.ID),
+                rs.getString(DatabaseTables.WRITERS.FIRST_NAME),
+                rs.getString(DatabaseTables.WRITERS.LAST_NAME),
+                rs.getDate(DatabaseTables.WRITERS.BIRTHDATE)
         ));
 
         mappers.put(Contributor.class, (RowMapper<Contributor>) rs -> new Contributor(
-                rs.getInt(1),
-                rs.getString(2),
-                rs.getString(3)
+                rs.getInt(DatabaseTables.CONTRIBUTORS.ID),
+                rs.getString(DatabaseTables.CONTRIBUTORS.FIRST_NAME),
+                rs.getString(DatabaseTables.CONTRIBUTORS.LAST_NAME)
         ));
 
         mappers.put(BorrowGroup.class, (RowMapper<BorrowGroup>) rs -> new BorrowGroup(
-                rs.getInt(1),
-                rs.getString(2),
-                rs.getInt(3),
-                rs.getInt(4)
+                rs.getInt(DatabaseTables.BORROW_GROUP.ID),
+                rs.getString(DatabaseTables.BORROW_GROUP.NAME),
+                rs.getInt(DatabaseTables.BORROW_GROUP.MAX_AMOUNT),
+                rs.getInt(DatabaseTables.BORROW_GROUP.MAX_DURATION)
         ));
 
         /* Tables with foreign keys, careful on the order (we never know) */
         mappers.put(User.class, (RowMapper<User>) rs -> new User(
-                rs.getInt(1),
-                rs.getString(2),
-                rs.getString(3),
-                rs.getString(4),
-                rs.getString(5),
-                AdminPermissions.getFromId(rs.getInt(6)),
-                instance.getById(rs.getInt(7), BorrowGroup.class)
+                rs.getInt(DatabaseTables.USERS.ID),
+                rs.getString(DatabaseTables.USERS.EMAIL),
+                rs.getString(DatabaseTables.USERS.FIRST_NAME),
+                rs.getString(DatabaseTables.USERS.LAST_NAME),
+                rs.getString(DatabaseTables.USERS.PASSWORD),
+                AdminPermissions.getFromId(rs.getInt(DatabaseTables.USERS.PERMISSION)),
+                instance.getById(rs.getInt(DatabaseTables.USERS.BORROW_GROUP), BorrowGroup.class)
         ));
 
         mappers.put(BlacklistSanction.class, (RowMapper<BlacklistSanction>) rs -> new BlacklistSanction(
-                rs.getInt(1),
-                rs.getDate(2),
-                rs.getDate(3),
-                rs.getString(4),
-                instance.getById(rs.getInt(5), User.class)
+                rs.getInt(DatabaseTables.BLACKLIST_SANCTION.ID),
+                rs.getDate(DatabaseTables.BLACKLIST_SANCTION.START),
+                rs.getDate(DatabaseTables.BLACKLIST_SANCTION.END),
+                rs.getString(DatabaseTables.BLACKLIST_SANCTION.DESCRIPTION),
+                instance.getById(rs.getInt(DatabaseTables.BLACKLIST_SANCTION.USER), User.class)
         ));
 
         mappers.put(Book.class, (RowMapper<Book>) rs -> new Book(
-                rs.getInt(1),
-                rs.getString(2),
-                rs.getInt(3),
-                instance.getWritersOfBook(rs.getInt(1)),
-                instance.getKeywordsOfBook(rs.getInt(1))
+                rs.getInt(DatabaseTables.BOOKS.ID),
+                rs.getString(DatabaseTables.BOOKS.TITLE),
+                rs.getInt(DatabaseTables.BOOKS.FIRST_RELEASE_YEAR),
+                instance.getWritersOfBook(rs.getInt(DatabaseTables.BOOKS.ID)),
+                instance.getKeywordsOfBook(rs.getInt(DatabaseTables.BOOKS.ID))
         ));
 
         mappers.put(Edition.class, (RowMapper<Edition>) rs -> new Edition(
-                rs.getString(1),  // Only String id: ISBN
-                rs.getString(2),
-                rs.getInt(3),
-                instance.getById(rs.getInt(4), Book.class),
-                instance.getContributorsOfEdition(rs.getString(1))
+                rs.getString(DatabaseTables.EDITIONS.ISBN),  // Only String id: ISBN
+                rs.getString(DatabaseTables.EDITIONS.EDITOR),
+                rs.getInt(DatabaseTables.EDITIONS.RELEASE_YEAR),
+                instance.getById(rs.getInt(DatabaseTables.EDITIONS.BOOK), Book.class),
+                instance.getContributorsOfEdition(rs.getString(DatabaseTables.EDITIONS.ISBN))
         ));
 
         mappers.put(PhysicalBook.class, (RowMapper<PhysicalBook>) rs -> new PhysicalBook(
-                rs.getInt(1),
-                rs.getString(2),
-                rs.getString(3),
-                instance.getById(rs.getString(4))
+                rs.getInt(DatabaseTables.STOCK.ID),
+                rs.getString(DatabaseTables.STOCK.CONDITION),
+                rs.getString(DatabaseTables.STOCK.ADDITIONAL_INFO),
+                instance.getById(rs.getString(DatabaseTables.STOCK.ISBN))
         ));
 
         mappers.put(BorrowEntry.class,  (RowMapper<BorrowEntry>) rs -> new BorrowEntry(
-                rs.getInt(1),
-                rs.getDate(2),
-                rs.getDate(3),
-                rs.getBoolean(4),
-                instance.getById(rs.getInt(5), PhysicalBook.class),
-                instance.getById(rs.getInt(6), User.class)
+                rs.getInt(DatabaseTables.BORROW_HISTORY.ID),
+                rs.getDate(DatabaseTables.BORROW_HISTORY.START),
+                rs.getDate(DatabaseTables.BORROW_HISTORY.DUE_TO),
+                rs.getBoolean(DatabaseTables.BORROW_HISTORY.RETRIEVED),
+                instance.getById(rs.getInt(DatabaseTables.BORROW_HISTORY.STOCK_ID), PhysicalBook.class),
+                instance.getById(rs.getInt(DatabaseTables.BORROW_HISTORY.USER), User.class)
         ));
 
         mappers.put(BorrowRequest.class, (RowMapper<BorrowRequest>) rs -> new BorrowRequest(
-                rs.getInt(1),
-                rs.getDate(2),
-                rs.getString(3),
-                instance.getById(rs.getString(4)),
-                instance.getById(rs.getInt(5), User.class)
+                rs.getInt(DatabaseTables.BORROW_REQUEST.ID),
+                rs.getDate(DatabaseTables.BORROW_REQUEST.SENT_DATE),
+                rs.getString(DatabaseTables.BORROW_REQUEST.STATUS),
+                instance.getById(rs.getString(DatabaseTables.BORROW_REQUEST.ISBN)),
+                instance.getById(rs.getInt(DatabaseTables.BORROW_REQUEST.USER), User.class)
         ));
     }
 
@@ -161,10 +164,10 @@ public class DatabaseAPI {
         }
     }
 
-    private <T> T withRow(DatabaseTables table, int id, RowMapper<T> lambda) throws SQLException {
+    private <T> T withRow(SqlTable table, int id, RowMapper<T> lambda) throws SQLException {
         try(
                 PreparedStatement statement = prepareStatement(
-                        "SELECT * FROM " + table.getSqlName() + " WHERE id = ?"
+                        "SELECT * FROM " + table.getTableName() + " WHERE id = ?"
                 )
         ) {
             statement.setInt(1, id);
@@ -181,7 +184,7 @@ public class DatabaseAPI {
     private Edition withRow(String isbn, RowMapper<Edition> lambda) throws SQLException {
         try(
                 PreparedStatement statement = prepareStatement(
-                        "SELECT * FROM " + DatabaseTables.EDITIONS.getSqlName() + " WHERE isbn = ?"
+                        "SELECT * FROM " + DatabaseTables.EDITIONS.getTableName() + " WHERE isbn = ?"
                 )
         ) {
             statement.setString(1, isbn);
@@ -193,13 +196,30 @@ public class DatabaseAPI {
                 return null; // Value returned when id not found, maybe throwing an error might be better
         }
     }
+
+    /**
+     * This method allows to get any object stored in database from its id.
+     * This is where the whole mapper things get used.
+     * We maybe could have used a class switch case block, but this is more time efficient
+     * thanks to the HashMap O(1) access (it is also cooler tbh).
+     */
+    public <T> T getById(int id, Class<T> clazz) throws SQLException {
+        SqlTable table = DatabaseTables.fromLinkedClass(clazz);
+        return clazz.cast(withRow(table, id, mappers.get(clazz)));
+    }
+
+    @SuppressWarnings("unchecked")  // unchecked casting ; we implicitly assume the Edition type
+    public Edition getById(String isbn) throws SQLException {
+        // SqlTable is Edition, it is the only one with a string id.
+        return withRow(isbn, (RowMapper<Edition>) mappers.get(Edition.class));
+    }
     
     public List<Contributor> getContributorsOfEdition(String isbn) {
         try(
                 PreparedStatement stmt = prepareStatement(
                         // Only select the Contributor columns so we can instantiate it using the same mapper
-                        "SELECT id, first_name, last_name FROM " + DatabaseTables.CONTRIBUTIONS.getSqlName() +
-                                " INNER JOIN " + DatabaseTables.CONTRIBUTORS.getSqlName() + " ON contributor = id " +
+                        "SELECT id, first_name, last_name FROM " + DatabaseTables.CONTRIBUTIONS.getTableName() +
+                                " INNER JOIN " + DatabaseTables.CONTRIBUTORS.getTableName() + " ON contributor = id " +
                                 " WHERE isbn = ?"
                 )
         ){
@@ -223,8 +243,8 @@ public class DatabaseAPI {
         try(
                 PreparedStatement stmt = prepareStatement(
                         // Only select the Contributor columns so we can instantiate it using the same mapper
-                        "SELECT word FROM " + DatabaseTables.BOOK_KEYWORD.getSqlName() +
-                                " INNER JOIN " + DatabaseTables.KEYWORDS.getSqlName() + " ON keyword = id " +
+                        "SELECT word FROM " + DatabaseTables.BOOK_KEYWORD.getTableName() +
+                                " INNER JOIN " + DatabaseTables.KEYWORDS.getTableName() + " ON keyword = id " +
                                 " WHERE book = ?"
                 )
         ){
@@ -248,8 +268,8 @@ public class DatabaseAPI {
         try(
                 PreparedStatement stmt = prepareStatement(
                         // Only select the Contributor columns so we can instantiate it using the same mapper
-                        "SELECT id, first_name, last_name, birthdate FROM " + DatabaseTables.AUTHOR_BOOK.getSqlName() +
-                                " INNER JOIN " + DatabaseTables.WRITERS.getSqlName() + " ON writer = id " +
+                        "SELECT id, first_name, last_name, birthdate FROM " + DatabaseTables.AUTHOR_BOOK.getTableName() +
+                                " INNER JOIN " + DatabaseTables.WRITERS.getTableName() + " ON writer = id " +
                                 " WHERE book = ?"
                 )
         ){
@@ -269,20 +289,24 @@ public class DatabaseAPI {
         }
     }
 
-    /**
-     * This method allows to get any object stored in database from its id.
-     * This is where the whole mapper things get used.
-     * We maybe could have used a class switch case block, but this is more time efficient
-     * thanks to the HashMap O(1) access (it is also cooler tbh).
-     */
-    public <T> T getById(int id, Class<T> clazz) throws SQLException {
-        DatabaseTables table = DatabaseTables.fromLinkedClass(clazz);
-        return clazz.cast(withRow(table, id, mappers.get(clazz)));
-    }
+    public Book getBookOfEdition(String isbn) {
+        try(
+                PreparedStatement stmt = prepareStatement(
+                        "SELECT id, title, first_release_year FROM " + DatabaseTables.BOOKS.getTableName() +
+                                " INNER JOIN " + DatabaseTables.EDITIONS.getTableName() + " ON book = id " +
+                                " WHERE isbn = ?"
+                )
+        ){
+            stmt.setString(1, isbn);
+            ResultSet rs =  stmt.executeQuery();
 
-    @SuppressWarnings("unchecked")  // unchecked casting ; we implicitly assume the Edition type
-    public Edition getById(String isbn) throws SQLException {
-        // DatabaseTables is Edition, it is the only one with a string id.
-        return withRow(isbn, (RowMapper<Edition>) mappers.get(Edition.class));
+            if(rs.next())
+                return (Book) mappers.get(Book.class).apply(rs);
+
+        } catch(SQLException e){
+            System.out.println("Error getting book of edition " + isbn);
+        }
+
+        return null;
     }
 }
