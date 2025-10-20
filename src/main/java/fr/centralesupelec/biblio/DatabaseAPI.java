@@ -1,6 +1,5 @@
 package fr.centralesupelec.biblio;
 
-// import fr.centralesupelec.biblio.search_dataclasses.SearchBookByTitle;
 import fr.centralesupelec.biblio.sql_dataclasses.*;
 import fr.centralesupelec.biblio.sql_tables.DatabaseTables;
 import fr.centralesupelec.biblio.sql_tables.SqlTable;
@@ -218,9 +217,13 @@ public class DatabaseAPI {
         try(
                 PreparedStatement stmt = prepareStatement(
                         // Only select the Contributor columns so we can instantiate it using the same mapper
-                        "SELECT id, first_name, last_name FROM " + DatabaseTables.CONTRIBUTIONS.getTableName() +
-                                " INNER JOIN " + DatabaseTables.CONTRIBUTORS.getTableName() + " ON contributor = id " +
-                                " WHERE isbn = ?"
+                        String.format(
+                                "SELECT %s, %s, %s FROM %s INNER JOIN %s ON %s = %s WHERE %s = ?",
+                                DatabaseTables.CONTRIBUTORS.ID, DatabaseTables.CONTRIBUTORS.FIRST_NAME,
+                                DatabaseTables.CONTRIBUTORS.LAST_NAME, DatabaseTables.CONTRIBUTORS.getTableName(),
+                                DatabaseTables.CONTRIBUTIONS.getTableName(), DatabaseTables.CONTRIBUTIONS.CONTRIBUTOR,
+                                DatabaseTables.CONTRIBUTORS.ID, DatabaseTables.CONTRIBUTIONS.ISBN
+                        )
                 )
         ){
             stmt.setString(1, isbn);
@@ -242,10 +245,13 @@ public class DatabaseAPI {
     public List<String> getKeywordsOfBook(int bookId) {
         try(
                 PreparedStatement stmt = prepareStatement(
-                        // Only select the Contributor columns so we can instantiate it using the same mapper
-                        "SELECT word FROM " + DatabaseTables.BOOK_KEYWORD.getTableName() +
-                                " INNER JOIN " + DatabaseTables.KEYWORDS.getTableName() + " ON keyword = id " +
-                                " WHERE book = ?"
+                        // Only select the keywords
+                        String.format(
+                                "SELECT %s FROM %s INNER JOIN %s ON %s = %s WHERE %s = ?",
+                                DatabaseTables.KEYWORDS.WORD, DatabaseTables.BOOK_KEYWORD.getTableName(),
+                                DatabaseTables.KEYWORDS.getTableName(), DatabaseTables.BOOK_KEYWORD.KEYWORD,
+                                DatabaseTables.KEYWORDS.ID, DatabaseTables.BOOK_KEYWORD.BOOK
+                        )
                 )
         ){
             stmt.setInt(1, bookId);
@@ -267,10 +273,14 @@ public class DatabaseAPI {
     public List<Writer> getWritersOfBook(int bookId) {
         try(
                 PreparedStatement stmt = prepareStatement(
-                        // Only select the Contributor columns so we can instantiate it using the same mapper
-                        "SELECT id, first_name, last_name, birthdate FROM " + DatabaseTables.AUTHOR_BOOK.getTableName() +
-                                " INNER JOIN " + DatabaseTables.WRITERS.getTableName() + " ON writer = id " +
-                                " WHERE book = ?"
+                        // Only select the Writer columns so we can instantiate it using the same mapper
+                        String.format(
+                                "SELECT %s, %s, %s, %s FROM %s INNER JOIN %s ON %s = %s WHERE %s = ?",
+                                DatabaseTables.WRITERS.ID, DatabaseTables.WRITERS.FIRST_NAME, DatabaseTables.WRITERS.LAST_NAME,
+                                DatabaseTables.WRITERS.BIRTHDATE, DatabaseTables.AUTHOR_BOOK.getTableName(),
+                                DatabaseTables.WRITERS.getTableName(), DatabaseTables.AUTHOR_BOOK.WRITER,
+                                DatabaseTables.WRITERS.ID, DatabaseTables.AUTHOR_BOOK.BOOK
+                        )
                 )
         ){
             stmt.setInt(1, bookId);
@@ -292,9 +302,13 @@ public class DatabaseAPI {
     public Book getBookOfEdition(String isbn) {
         try(
                 PreparedStatement stmt = prepareStatement(
-                        "SELECT id, title, first_release_year FROM " + DatabaseTables.BOOKS.getTableName() +
-                                " INNER JOIN " + DatabaseTables.EDITIONS.getTableName() + " ON book = id " +
-                                " WHERE isbn = ?"
+                        String.format(
+                                "SELECT %s, %s, %s FROM %s INNER JOIN %s ON %s = %s WHERE %s = ?",
+                                DatabaseTables.BOOKS.ID, DatabaseTables.BOOKS.TITLE,
+                                DatabaseTables.BOOKS.FIRST_RELEASE_YEAR, DatabaseTables.BOOKS.getTableName(),
+                                DatabaseTables.EDITIONS.getTableName(), DatabaseTables.EDITIONS.BOOK,
+                                DatabaseTables.BOOKS.ID, DatabaseTables.EDITIONS.ISBN
+                        )
                 )
         ){
             stmt.setString(1, isbn);
