@@ -13,5 +13,5 @@ module fr.centralesupelec.biblio {
 
     opens fr.centralesupelec.biblio to javafx.fxml;
     exports fr.centralesupelec.biblio;
-    exports fr.centralesupelec.biblio.dataclasses;
+    exports fr.centralesupelec.biblio.sql_dataclasses;
 }

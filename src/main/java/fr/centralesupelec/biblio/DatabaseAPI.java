@@ -1,6 +1,6 @@
 package fr.centralesupelec.biblio;
 
-import fr.centralesupelec.biblio.dataclasses.*;
+import fr.centralesupelec.biblio.sql_dataclasses.*;
 
 import java.sql.*;
 import java.util.ArrayList;

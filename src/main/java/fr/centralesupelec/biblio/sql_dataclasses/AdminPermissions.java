@@ -1,4 +1,4 @@
-package fr.centralesupelec.biblio.dataclasses;
+package fr.centralesupelec.biblio.sql_dataclasses;
 
 public enum AdminPermissions {
     SUPER_ADMIN(1), MODERATOR(2);

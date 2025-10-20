@@ -1,4 +1,4 @@
-package fr.centralesupelec.biblio.dataclasses;
+package fr.centralesupelec.biblio.sql_dataclasses;
 
 public record PhysicalBook(
         int id,
