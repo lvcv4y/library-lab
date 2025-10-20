@@ -323,4 +323,36 @@ public class DatabaseAPI {
 
         return null;
     }
+
+    public List<Edition> searchByTitle(String title) {
+        try(
+                PreparedStatement stmt = prepareStatement(
+                        String.format(
+                                "SELECT * FROM %s LEFT JOIN %s ON %s = %s WHERE %s LIKE ?",
+                                DatabaseTables.EDITIONS.getTableName(), DatabaseTables.BOOKS.getTableName(),
+                                DatabaseTables.EDITIONS.BOOK, DatabaseTables.BOOKS.ID ,DatabaseTables.BOOKS.TITLE
+                        )
+                )
+        ){
+            title = title
+                    .replace("!", "!!")
+                    .replace("%", "!%")
+                    .replace("_", "!_")
+                    .replace("[", "![");
+            stmt.setString(1, "%" + title + "%");
+            ResultSet rs =  stmt.executeQuery();
+
+            List<Edition> editions = new ArrayList<>();
+
+            while(rs.next())
+                editions.add((Edition) mappers.get(Edition.class).apply(rs));
+
+            return editions;
+
+        } catch(SQLException e){
+            System.out.println("Error searching by title " + title);
+            System.out.println(e.getMessage());
+            return null;
+        }
+    }
 }
