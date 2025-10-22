@@ -9,6 +9,7 @@ module fr.centralesupelec.biblio {
     requires java.sql;
     requires java.sql.rowset;
     requires java.smartcardio;
+    requires javafx.graphics;
     //requires eu.hansolo.tilesfx;
 
     opens fr.centralesupelec.biblio to javafx.fxml;

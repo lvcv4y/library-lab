@@ -141,6 +141,7 @@ public class DatabaseAPI {
         try {
             this.connection = DriverManager.getConnection(url, user, password);
         } catch (SQLException e){
+            // TODO better exception management to be done there
             throw new RuntimeException("Connection to the database could not be established.", e);
         }
     }
