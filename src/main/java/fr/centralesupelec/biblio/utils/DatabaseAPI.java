@@ -1,4 +1,4 @@
-package fr.centralesupelec.biblio;
+package fr.centralesupelec.biblio.utils;
 
 import fr.centralesupelec.biblio.sql_dataclasses.*;
 import fr.centralesupelec.biblio.sql_tables.DatabaseTables;
