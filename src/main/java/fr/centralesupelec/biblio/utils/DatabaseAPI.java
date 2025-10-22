@@ -246,7 +246,7 @@ public class DatabaseAPI {
             return contributors;
             
         } catch(SQLException e){
-            System.out.println("Error getting contributors of edition " + isbn);
+            Logs.error("Error getting contributors of edition " + isbn);
             return null;
         }
     }
@@ -274,7 +274,7 @@ public class DatabaseAPI {
             return keywords;
 
         } catch(SQLException e){
-            System.out.println("Error getting keywords of book " + bookId);
+            Logs.error("Error getting keywords of book " + bookId);
             return null;
         }
     }
@@ -303,7 +303,7 @@ public class DatabaseAPI {
             return authors;
 
         } catch(SQLException e){
-            System.out.println("Error getting writers of book " + bookId);
+            Logs.error("Error getting writers of book " + bookId);
             return null;
         }
     }
@@ -327,7 +327,7 @@ public class DatabaseAPI {
                 return (Book) mappers.get(Book.class).apply(rs);
 
         } catch(SQLException e){
-            System.out.println("Error getting book of edition " + isbn);
+            Logs.error("Error getting book of edition " + isbn);
         }
 
         return null;
@@ -359,8 +359,7 @@ public class DatabaseAPI {
             return editions;
 
         } catch(SQLException e){
-            System.out.println("Error searching by title " + title);
-            System.out.println(e.getMessage());
+            Logs.error("Error searching by title " + title);
             return null;
         }
     }

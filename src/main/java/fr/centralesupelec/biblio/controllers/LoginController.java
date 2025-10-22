@@ -3,6 +3,7 @@ package fr.centralesupelec.biblio.controllers;
 import fr.centralesupelec.biblio.utils.DatabaseAPI;
 import fr.centralesupelec.biblio.sql_dataclasses.User;
 import fr.centralesupelec.biblio.utils.LocalCache;
+import fr.centralesupelec.biblio.utils.Logs;
 import fr.centralesupelec.biblio.utils.Popup;
 import javafx.fxml.FXML;
 import javafx.scene.control.TextField;
@@ -26,7 +27,7 @@ public class LoginController {
         try{
             id = Integer.parseInt(user);
         } catch(NumberFormatException e){
-            System.out.println("Wrong id format");
+            Logs.error("Wrong id format");
             Popup.error("Wrong id format");
             return;
         }
@@ -34,7 +35,7 @@ public class LoginController {
         try {
             u = DatabaseAPI.getInstance().login(id);
         } catch (SQLException e) {
-            System.out.println("SQL exception: "  + e.getMessage());
+            Logs.error(e);
             Popup.error("A fatal SQL error occurred. You forgot to start-up dat MariaDB server didn't you >:(");
             return;
             // No need for shutdown, maybe it will work next time...
@@ -47,7 +48,7 @@ public class LoginController {
         }
 
         LocalCache.currentUser = u;
-        System.out.println(u);
+        Logs.info(String.valueOf(u));
 
         // TODO close the login page and start the main page.
     }
