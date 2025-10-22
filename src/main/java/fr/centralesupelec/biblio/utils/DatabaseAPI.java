@@ -10,7 +10,16 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-
+/*
+ * This class centralizes every database interactions. It serves multiple purposes:
+ *  - Not be bothered with any SQL things everywhere else in the code
+ *  - Prevent code repetition
+ *  - Allows the implementation of a remote server and/or an online API:
+ *      by centralizing SQL here, we make sure the other parts of the code only relies on methods / specific objects.
+ *
+ * For now, it uses a singleton structure. If it were to be changed, be careful with instances management.
+ * This class is not thread-safe: depending on what you do, the implementation of Lock might be necessary.
+ */
 public class DatabaseAPI {
     /* Constants */
     private static final String url = "jdbc:mysql://localhost:3306/library?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8";
@@ -354,5 +363,13 @@ public class DatabaseAPI {
             System.out.println(e.getMessage());
             return null;
         }
+    }
+
+    /*
+     * Return a User object on success, and null on failed login.
+     */
+    public User login(int id) throws SQLException {
+        // login process there, so it becomes easier to move this app to a backend-ed app (centralized db calls)
+        return getById(id, User.class);
     }
 }
