@@ -9,4 +9,7 @@ public record Writer(
         Date birthDate
 ) {
 
+    public String prettyName() {
+        return firstName + " " + lastName.toUpperCase();
+    }
 }
