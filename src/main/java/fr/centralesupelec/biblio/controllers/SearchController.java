@@ -9,15 +9,12 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
-import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.TilePane;
 
 import java.io.IOException;
-import java.sql.SQLException;
-import java.util.Arrays;
 import java.util.List;
 
 public class SearchController {
@@ -62,13 +59,15 @@ public class SearchController {
 
     private SearchTypes currentSearchType;
     private final MainController mainController;
+    private final static DatabaseAPI db = DatabaseAPI.getInstance();  // Static because it's a singleton
+
     public SearchController(MainController parentMainController) {
         this.mainController = parentMainController;
         this.currentSearchType = SearchTypes.BY_TITLE;
     }
 
     @FXML
-    private void initialize() throws IOException, SQLException {
+    private void initialize() {
         // Initialize Search Options
         for (SearchTypes searchType : SearchTypes.values()) {
             searchTypeChoiceBox.getItems().add(searchType);
@@ -78,11 +77,22 @@ public class SearchController {
         searchTypeChoiceBox.getSelectionModel().select(currentSearchType);
         searchField.setPromptText(currentSearchType.getPrompt());
 
-        Edition edition = DatabaseAPI.getInstance().getById("9780553293357");
-        loadEditions(Arrays.asList(edition));
+        searchField.textProperty().addListener((observable, oldValue, newValue) -> {
+            if(newValue.isEmpty()) return; // TODO sets default value? (= newest books?)
+            SearchTypes searchType = searchTypeChoiceBox.getSelectionModel().getSelectedItem();
+            List<Edition> editionsToLoad = switch (searchType){
+                case BY_TITLE -> db.searchByTitle(newValue);
+                // TODO implement other types of search in DatabaseAPI
+                default -> null;
+            };
+
+            if(editionsToLoad != null)
+                loadEditions(editionsToLoad);
+        });
     }
 
     public void loadEditions(List<Edition> editions){
+        resultPane.getChildren().clear();
 
         for (Edition edition : editions) {
             Node tile;
