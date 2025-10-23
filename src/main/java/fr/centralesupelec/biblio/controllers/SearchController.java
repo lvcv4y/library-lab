@@ -17,6 +17,8 @@ import javafx.scene.layout.TilePane;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.Arrays;
+import java.util.List;
 
 public class SearchController {
 
@@ -76,32 +78,43 @@ public class SearchController {
         searchTypeChoiceBox.getSelectionModel().select(currentSearchType);
         searchField.setPromptText(currentSearchType.getPrompt());
 
-        FXMLLoader fxmlLoader1 = new FXMLLoader(LibraryApplication.class.getResource("book-tile.fxml"));
         Edition edition = DatabaseAPI.getInstance().getById("9780553293357");
-        fxmlLoader1.setController(new BookTileController(edition));
-        Parent root1 = fxmlLoader1.load();
+        loadEditions(Arrays.asList(edition));
+    }
 
-        root1.setOnMouseClicked(event -> {
-           if(event.getClickCount() < 2) {
-               FXMLLoader fxmlLoader2 = new FXMLLoader(LibraryApplication.class.getResource("edition-view.fxml"));
-               fxmlLoader2.setController(new EditionViewController(edition));
-               Node tabContent;
-               try {
-                   tabContent = fxmlLoader2.load();
-                   mainController.addNewTab("Détails - " + edition.book().title(), tabContent, true);
-               } catch (IOException e) {
-                   Logs.error(e);
-                   Popup.error("Impossible d'ouvrir la page d'information du livre: " + e.getMessage());
-               }
-           }
-        });
+    public void loadEditions(List<Edition> editions){
 
-        FXMLLoader fxmlLoader2 = new FXMLLoader(LibraryApplication.class.getResource("book-tile.fxml"));
-        Parent root2 = fxmlLoader2.load();
+        for (Edition edition : editions) {
+            Node tile;
+            FXMLLoader tileLoader =  new FXMLLoader(LibraryApplication.class.getResource("book-tile.fxml"));
+            tileLoader.setController(new BookTileController(edition));
 
-        FXMLLoader fxmlLoader3 = new FXMLLoader(LibraryApplication.class.getResource("book-tile.fxml"));
-        Parent root3 = fxmlLoader3.load();
-        resultPane.getChildren().addAll(root1, root2, root3);
+            try {
+                tile = tileLoader.load();
+            } catch (IOException e) {
+                Logs.error(e);
+                Popup.error("Impossible de charger l'affichage d'un livre : " + e.getMessage());
+                continue;
+            }
+
+            tile.setOnMouseClicked(event -> {
+                if(event.getClickCount() < 2) return;
+
+                Node tabContent;
+                FXMLLoader contentLoader =  new FXMLLoader(LibraryApplication.class.getResource("edition-view.fxml"));
+                contentLoader.setController(new EditionViewController(edition));
+
+                try {
+                    tabContent = contentLoader.load();
+                    mainController.addNewTab("Détails - " + edition.book().title(), tabContent, true);
+                } catch (IOException e) {
+                    Logs.error(e);
+                    Popup.error("Impossible d'ouvrir la page d'information du livre : " + e.getMessage());
+                }
+            });
+
+            resultPane.getChildren().add(tile);
+        }
     }
 
     public void onSearchTypeChoiceBoxAction(ActionEvent actionEvent) {
