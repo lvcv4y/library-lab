@@ -16,7 +16,7 @@
       <HBox prefWidth="200.0" spacing="10.0">
          <children>
             <TextField fx:id="searchField" HBox.hgrow="ALWAYS" />
-            <ChoiceBox fx:id="searchTypeChoiceBox" prefWidth="150.0" />
+            <ChoiceBox fx:id="searchTypeChoiceBox" prefWidth="150.0" onAction="#onSearchTypeChoiceBoxAction" />
             <Button fx:id="searchButton" mnemonicParsing="false" text="Rechercher" />
          </children>
          <VBox.margin>
