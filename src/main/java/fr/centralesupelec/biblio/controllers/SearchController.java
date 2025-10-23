@@ -9,7 +9,9 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.ChoiceBox;
+import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.TilePane;
 
 import java.io.IOException;
@@ -55,7 +57,12 @@ public class SearchController {
     @FXML
     private TilePane resultPane;
 
-    private SearchTypes currentSearchType = SearchTypes.BY_TITLE;
+    private SearchTypes currentSearchType;
+    private final MainController mainController;
+    public SearchController(MainController parentMainController) {
+        this.mainController = parentMainController;
+        this.currentSearchType = SearchTypes.BY_TITLE;
+    }
 
     @FXML
     private void initialize() throws IOException, SQLException {
@@ -73,8 +80,10 @@ public class SearchController {
         Parent root1 = fxmlLoader1.load();
 
         root1.setOnMouseClicked(event -> {
-           if(event.getClickCount() < 2)
+           if(event.getClickCount() < 2) {
                Logs.info("Clicked!");
+               mainController.addNewTab("Test", new AnchorPane(new Label("Hello, Test!")), true);
+           }
         });
 
         FXMLLoader fxmlLoader2 = new FXMLLoader(LibraryApplication.class.getResource("book-tile.fxml"));

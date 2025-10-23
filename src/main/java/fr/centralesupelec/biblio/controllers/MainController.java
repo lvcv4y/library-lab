@@ -24,17 +24,21 @@ public class MainController {
 
     // Represents the tabs that are openable through the left ListView menu
     private enum OpenableTabs {
-        NEW_ITEMS("Nouveautés", false, null),
-        SEARCH("Rechercher", true, "search-view.fxml");
+        // controllerClass passed will be instantiated with the current MainController instance as a constructor argument.
+        // Keep null if ya don't need it.
+        NEW_ITEMS("Nouveautés", false, null, null),
+        SEARCH("Rechercher", true, "search-view.fxml", SearchController.class),;
 
 
         private final String visibleName;
         private final boolean multipleTabs;
         private final String viewAppPath;
-        OpenableTabs(String name, boolean multipleTabs, String viewAppPath) {
+        private final Class<?> controllerClass;
+        OpenableTabs(String name, boolean multipleTabs, String viewAppPath, Class<?> controllerClass) {
             this.visibleName = name;
             this.multipleTabs = multipleTabs;
             this.viewAppPath = viewAppPath;
+            this.controllerClass = controllerClass;
         }
 
         public String getVisibleName() {
@@ -49,6 +53,10 @@ public class MainController {
             return viewAppPath;
         }
 
+        public Class<?> getControllerClass() {
+            return controllerClass;
+        }
+
         @Override
         public String toString() {
             return this.visibleName;
@@ -61,6 +69,14 @@ public class MainController {
         for (OpenableTabs tab : OpenableTabs.values()) {
             tabMenu.getItems().add(tab);
         }
+    }
+
+    public void addNewTab(String tabName, Node tabContent, boolean moveToNewTab){
+        Tab newTab = new Tab(tabName,  tabContent);
+        tabPane.getTabs().add(newTab);
+
+        if(moveToNewTab)
+            tabPane.getSelectionModel().select(newTab);
     }
 
     public void onListClicked(MouseEvent mouseEvent) {
@@ -83,6 +99,20 @@ public class MainController {
 
         FXMLLoader fxmlLoader = new FXMLLoader(LibraryApplication.class.getResource(selectedTab.getViewPath()));
 
+        if(selectedTab.getControllerClass() != null) {
+            try {
+                fxmlLoader.setController(
+                        selectedTab.controllerClass
+                                .getDeclaredConstructor(MainController.class)
+                                .newInstance(this)
+                );
+            } catch (ReflectiveOperationException e) {
+                Logs.error(e);
+                Popup.error(e.getMessage());
+                return;
+            }
+        }
+
         Node newTabContent;
         try {
             newTabContent = fxmlLoader.load();
@@ -92,8 +122,6 @@ public class MainController {
             return;
         }
 
-        Tab newTab = new Tab(selectedTab.getVisibleName(),  newTabContent);
-        tabPane.getTabs().add(newTab);
-        tabPane.getSelectionModel().select(newTab);
+        addNewTab(selectedTab.getVisibleName(), newTabContent, true);
     }
 }
