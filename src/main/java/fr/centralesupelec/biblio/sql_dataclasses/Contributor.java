@@ -6,4 +6,7 @@ public record Contributor(
         String lastName
 ) {
 
+    public String prettyName() {
+        return firstName + " " + lastName.toUpperCase();
+    }
 }

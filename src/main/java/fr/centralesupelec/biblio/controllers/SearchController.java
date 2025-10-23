@@ -1,17 +1,18 @@
 package fr.centralesupelec.biblio.controllers;
 
 import fr.centralesupelec.biblio.LibraryApplication;
+import fr.centralesupelec.biblio.sql_dataclasses.Edition;
 import fr.centralesupelec.biblio.utils.DatabaseAPI;
 import fr.centralesupelec.biblio.utils.Logs;
+import fr.centralesupelec.biblio.utils.Popup;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.ChoiceBox;
-import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.TilePane;
 
 import java.io.IOException;
@@ -76,13 +77,22 @@ public class SearchController {
         searchField.setPromptText(currentSearchType.getPrompt());
 
         FXMLLoader fxmlLoader1 = new FXMLLoader(LibraryApplication.class.getResource("book-tile.fxml"));
-        fxmlLoader1.setController(new BookTileController(DatabaseAPI.getInstance().getById("9780553293357")));
+        Edition edition = DatabaseAPI.getInstance().getById("9780553293357");
+        fxmlLoader1.setController(new BookTileController(edition));
         Parent root1 = fxmlLoader1.load();
 
         root1.setOnMouseClicked(event -> {
            if(event.getClickCount() < 2) {
-               Logs.info("Clicked!");
-               mainController.addNewTab("Test", new AnchorPane(new Label("Hello, Test!")), true);
+               FXMLLoader fxmlLoader2 = new FXMLLoader(LibraryApplication.class.getResource("edition-view.fxml"));
+               fxmlLoader2.setController(new EditionViewController(edition));
+               Node tabContent;
+               try {
+                   tabContent = fxmlLoader2.load();
+                   mainController.addNewTab("Détails - " + edition.book().title(), tabContent, true);
+               } catch (IOException e) {
+                   Logs.error(e);
+                   Popup.error("Impossible d'ouvrir la page d'information du livre: " + e.getMessage());
+               }
            }
         });
 
