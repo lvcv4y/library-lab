@@ -5,10 +5,9 @@ import fr.centralesupelec.biblio.sql_tables.DatabaseTables;
 import fr.centralesupelec.biblio.sql_tables.SqlTable;
 
 import java.sql.*;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.sql.Date;
+import java.util.*;
+import java.util.function.Function;
 
 /*
  * This class centralizes every database interactions. It serves multiple purposes:
@@ -34,13 +33,38 @@ public class DatabaseAPI {
         return instance;
     }
 
+    // Needed because PreparedStatement.set* can throw a SQLException (so, "default" lambdas cannot be used)
+    @FunctionalInterface
+    private interface PreparedStatementSetter<T> {
+        void set(int pos, T value) throws SQLException;
+    }
+
+    // Abstraction needed so fetchEntries can set different types (see method definition).
+    private record SetVariable<T>(T value, Function<PreparedStatement, PreparedStatementSetter<T>> setterFetcher) {
+
+        public void set(PreparedStatement st, int pos) throws SQLException {
+            setterFetcher.apply(st).set(pos, value);
+        }
+
+        public static SetVariable<String> get(String s) {
+            return new SetVariable<>(s, st -> ((int pos, String s2) -> st.setString(pos, s2)));
+        }
+
+        public static SetVariable<Integer> get(Integer i) {
+            return new SetVariable<>(i, st -> ((int pos, Integer i2) -> st.setInt(pos, i2)));
+        }
+
+        public static SetVariable<Date> get(Date d) {
+            return new SetVariable<>(d, st -> ((int pos, Date d2) -> st.setDate(pos, d2)));
+        }
+    }
+
     // The mapper interface.
-    // Needed because ResultSet.get* can throw an SQLException (so, "default" lambdas cannot be used)
+    // Needed because ResultSet.get* can throw a SQLException (so, "default" lambdas cannot be used)
     @FunctionalInterface
     private interface RowMapper<T> {
         T apply(ResultSet rs) throws SQLException;
     }
-
 
     private static final Map<Class<?>, RowMapper<?>> mappers = new HashMap<>();
     static {
@@ -50,6 +74,9 @@ public class DatabaseAPI {
          */
 
         /* "Simple" tables, without foreign keys */
+        // Keywords (careful with that assertion).
+        mappers.put(String.class, (RowMapper<String>) rs -> rs.getString(DatabaseTables.KEYWORDS.WORD));
+
         mappers.put(Writer.class, (RowMapper<Writer>) rs -> new Writer(
                 rs.getInt(DatabaseTables.WRITERS.ID),
                 rs.getString(DatabaseTables.WRITERS.FIRST_NAME),
@@ -206,10 +233,12 @@ public class DatabaseAPI {
     }
 
     /**
-     * A more general definition of "withRow" : allows to search the database and fetch multiple entries
+     * A more general definition of "withRow" : allows to search the database and fetch multiple entries.
+     * Values to set are specified through the SetVariable class, to that it is possible to use PreparedStatement::set*
+     * method adapted to variable type.
      */
     private <T> List<T> fetchEntries(Class<T> resultClass, String requestToPrepare,
-                                     String[] stringsToFormat, String[] stringsToSet) throws SQLException {
+                                     String[] stringsToFormat, SetVariable<?>[] variableToSet) throws SQLException {
         try(
                 PreparedStatement stmt = prepareStatement(
                         String.format(
@@ -218,8 +247,8 @@ public class DatabaseAPI {
                 )
         ){
 
-            for (int i = 0; i < stringsToSet.length; i++) {
-                stmt.setString(i + 1, stringsToSet[i]);
+            for (int i = 0; i < variableToSet.length; i++) {
+                variableToSet[i].set(stmt, i + 1);
             }
 
             ResultSet rs =  stmt.executeQuery();
@@ -252,7 +281,6 @@ public class DatabaseAPI {
     
     public List<Contributor> getContributorsOfEdition(String isbn) {
         try {
-
             return fetchEntries(
                     Contributor.class,
                     "SELECT %s, %s, %s FROM %s INNER JOIN %s ON %s = %s WHERE %s = ?",
@@ -262,7 +290,7 @@ public class DatabaseAPI {
                             DatabaseTables.CONTRIBUTIONS.getTableName(), DatabaseTables.CONTRIBUTIONS.CONTRIBUTOR,
                             DatabaseTables.CONTRIBUTORS.ID, DatabaseTables.CONTRIBUTIONS.ISBN
                     },
-                    new String[]{isbn}
+                    new SetVariable[]{SetVariable.get(isbn)}
             );
 
         } catch(SQLException e){
@@ -272,57 +300,38 @@ public class DatabaseAPI {
     }
 
     public List<String> getKeywordsOfBook(int bookId) {
-        try(
-                PreparedStatement stmt = prepareStatement(
-                        // Only select the keywords
-                        String.format(
-                                "SELECT %s FROM %s INNER JOIN %s ON %s = %s WHERE %s = ?",
-                                DatabaseTables.KEYWORDS.WORD, DatabaseTables.BOOK_KEYWORD.getTableName(),
-                                DatabaseTables.KEYWORDS.getTableName(), DatabaseTables.BOOK_KEYWORD.KEYWORD,
-                                DatabaseTables.KEYWORDS.ID, DatabaseTables.BOOK_KEYWORD.BOOK
-                        )
-                )
-        ){
-            stmt.setInt(1, bookId);
-            ResultSet rs =  stmt.executeQuery();
-
-            List<String> keywords = new ArrayList<>();
-
-            while(rs.next())
-                keywords.add(rs.getString(1));
-
-            return keywords;
-
-        } catch(SQLException e){
+        try {
+            return fetchEntries(
+                    String.class,
+                    "SELECT %s FROM %s INNER JOIN %s ON %s = %s WHERE %s = ?",
+                    new String[]{
+                            DatabaseTables.KEYWORDS.WORD, DatabaseTables.BOOK_KEYWORD.getTableName(),
+                            DatabaseTables.KEYWORDS.getTableName(), DatabaseTables.BOOK_KEYWORD.KEYWORD,
+                            DatabaseTables.KEYWORDS.ID, DatabaseTables.BOOK_KEYWORD.BOOK
+                    },
+                    new SetVariable[]{ SetVariable.get(bookId) }
+            );
+        } catch (SQLException e){
             Logs.error("Error getting keywords of book " + bookId);
             return null;
         }
     }
 
     public List<Writer> getWritersOfBook(int bookId) {
-        try(
-                PreparedStatement stmt = prepareStatement(
-                        // Only select the Writer columns so we can instantiate it using the same mapper
-                        String.format(
-                                "SELECT %s, %s, %s, %s FROM %s INNER JOIN %s ON %s = %s WHERE %s = ?",
-                                DatabaseTables.WRITERS.ID, DatabaseTables.WRITERS.FIRST_NAME, DatabaseTables.WRITERS.LAST_NAME,
-                                DatabaseTables.WRITERS.BIRTHDATE, DatabaseTables.AUTHOR_BOOK.getTableName(),
-                                DatabaseTables.WRITERS.getTableName(), DatabaseTables.AUTHOR_BOOK.WRITER,
-                                DatabaseTables.WRITERS.ID, DatabaseTables.AUTHOR_BOOK.BOOK
-                        )
-                )
-        ){
-            stmt.setInt(1, bookId);
-            ResultSet rs =  stmt.executeQuery();
 
-            List<Writer> authors = new ArrayList<>();
-
-            while(rs.next())
-                authors.add((Writer) mappers.get(Writer.class).apply(rs));
-
-            return authors;
-
-        } catch(SQLException e){
+        try {
+            return fetchEntries(
+                    Writer.class,
+                    "SELECT %s, %s, %s, %s FROM %s INNER JOIN %s ON %s = %s WHERE %s = ?",
+                    new String[]{
+                            DatabaseTables.WRITERS.ID, DatabaseTables.WRITERS.FIRST_NAME, DatabaseTables.WRITERS.LAST_NAME,
+                            DatabaseTables.WRITERS.BIRTHDATE, DatabaseTables.AUTHOR_BOOK.getTableName(),
+                            DatabaseTables.WRITERS.getTableName(), DatabaseTables.AUTHOR_BOOK.WRITER,
+                            DatabaseTables.WRITERS.ID, DatabaseTables.AUTHOR_BOOK.BOOK
+                    },
+                    new SetVariable[]{ SetVariable.get(bookId) }
+            );
+        } catch (SQLException e){
             Logs.error("Error getting writers of book " + bookId);
             return null;
         }
@@ -373,8 +382,8 @@ public class DatabaseAPI {
                             DatabaseTables.EDITIONS.getTableName(), DatabaseTables.BOOKS.getTableName(),
                             DatabaseTables.EDITIONS.BOOK, DatabaseTables.BOOKS.ID ,DatabaseTables.BOOKS.TITLE
                     },
-                    new String[]{
-                            formatForLikeRequest(title)
+                    new SetVariable[]{
+                            SetVariable.get(formatForLikeRequest(title))
                     }
             );
         } catch (SQLException e) {
@@ -393,8 +402,8 @@ public class DatabaseAPI {
                     new String[]{
                             DatabaseTables.EDITIONS.getTableName(), DatabaseTables.EDITIONS.ISBN
                     },
-                    new String[]{
-                            formatForLikeRequest(isbn)
+                    new SetVariable[]{
+                            SetVariable.get(formatForLikeRequest(isbn))
                     }
             );
         } catch (SQLException e){
@@ -407,7 +416,7 @@ public class DatabaseAPI {
     public List<Edition> searchByAuthor(String author) {
         if(author == null) return new  ArrayList<>();
         String sqlReq;
-        String[] toSet;
+        SetVariable<String>[] toSet;
 
 
         // select * from edition inner join author_book on edition.book = author_book.book inner join writer on author_book.writer = writer.id;
@@ -430,11 +439,11 @@ public class DatabaseAPI {
             split[0] = formatForLikeRequest(split[0]);
             split[1] = formatForLikeRequest(split[1]);
 
-            toSet = new String[]{
-                    split[0],
-                    split[1],
-                    split[0],
-                    split[1]
+            toSet = new SetVariable[]{
+                    SetVariable.get(split[0]),
+                    SetVariable.get(split[1]),
+                    SetVariable.get(split[0]),
+                    SetVariable.get(split[1])
             };
 
             sqlReq = " WHERE (%s LIKE ? AND %s LIKE ?) OR (%s LIKE ? AND %s LIKE ?)";
@@ -445,7 +454,10 @@ public class DatabaseAPI {
             ));
         } else {
             // No splitting, we just check both entries and pray
-            toSet = new String[]{formatForLikeRequest(author), formatForLikeRequest(author)};
+            toSet = new SetVariable[]{
+                    SetVariable.get(formatForLikeRequest(author)),
+                    SetVariable.get(formatForLikeRequest(author))
+            };
 
             sqlReq = " WHERE %s LIKE ? or %s LIKE ?";
             toFormat.addAll(List.of(
