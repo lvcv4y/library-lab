@@ -238,12 +238,10 @@ public class DatabaseAPI {
      * method adapted to variable type.
      */
     private <T> List<T> fetchEntries(Class<T> resultClass, String requestToPrepare,
-                                     String[] stringsToFormat, SetVariable<?>[] variableToSet) throws SQLException {
+                                     SetVariable<?>[] variableToSet) throws SQLException {
         try(
                 PreparedStatement stmt = prepareStatement(
-                        String.format(
-                                requestToPrepare, (Object[]) stringsToFormat
-                        )
+                        requestToPrepare
                 )
         ){
 
@@ -252,7 +250,6 @@ public class DatabaseAPI {
             }
 
             ResultSet rs =  stmt.executeQuery();
-
             List<T> results = new ArrayList<>();
 
             while(rs.next())
@@ -283,13 +280,13 @@ public class DatabaseAPI {
         try {
             return fetchEntries(
                     Contributor.class,
-                    "SELECT %s, %s, %s FROM %s INNER JOIN %s ON %s = %s WHERE %s = ?",
-                    new String[]{
+                    String.format(
+                            "SELECT %s, %s, %s FROM %s INNER JOIN %s ON %s = %s WHERE %s = ?",
                             DatabaseTables.CONTRIBUTORS.ID, DatabaseTables.CONTRIBUTORS.FIRST_NAME,
                             DatabaseTables.CONTRIBUTORS.LAST_NAME, DatabaseTables.CONTRIBUTORS.getTableName(),
                             DatabaseTables.CONTRIBUTIONS.getTableName(), DatabaseTables.CONTRIBUTIONS.CONTRIBUTOR,
                             DatabaseTables.CONTRIBUTORS.ID, DatabaseTables.CONTRIBUTIONS.ISBN
-                    },
+                    ),
                     new SetVariable[]{SetVariable.get(isbn)}
             );
 
@@ -303,12 +300,12 @@ public class DatabaseAPI {
         try {
             return fetchEntries(
                     String.class,
-                    "SELECT %s FROM %s INNER JOIN %s ON %s = %s WHERE %s = ?",
-                    new String[]{
+                    String.format(
+                            "SELECT %s FROM %s INNER JOIN %s ON %s = %s WHERE %s = ?",
                             DatabaseTables.KEYWORDS.WORD, DatabaseTables.BOOK_KEYWORD.getTableName(),
                             DatabaseTables.KEYWORDS.getTableName(), DatabaseTables.BOOK_KEYWORD.KEYWORD,
                             DatabaseTables.KEYWORDS.ID, DatabaseTables.BOOK_KEYWORD.BOOK
-                    },
+                    ),
                     new SetVariable[]{ SetVariable.get(bookId) }
             );
         } catch (SQLException e){
@@ -322,13 +319,13 @@ public class DatabaseAPI {
         try {
             return fetchEntries(
                     Writer.class,
-                    "SELECT %s, %s, %s, %s FROM %s INNER JOIN %s ON %s = %s WHERE %s = ?",
-                    new String[]{
+                    String.format(
+                            "SELECT %s, %s, %s, %s FROM %s INNER JOIN %s ON %s = %s WHERE %s = ?",
                             DatabaseTables.WRITERS.ID, DatabaseTables.WRITERS.FIRST_NAME, DatabaseTables.WRITERS.LAST_NAME,
                             DatabaseTables.WRITERS.BIRTHDATE, DatabaseTables.AUTHOR_BOOK.getTableName(),
                             DatabaseTables.WRITERS.getTableName(), DatabaseTables.AUTHOR_BOOK.WRITER,
                             DatabaseTables.WRITERS.ID, DatabaseTables.AUTHOR_BOOK.BOOK
-                    },
+                    ),
                     new SetVariable[]{ SetVariable.get(bookId) }
             );
         } catch (SQLException e){
@@ -377,11 +374,11 @@ public class DatabaseAPI {
         try {
             return fetchEntries(
                     Edition.class,
-                    "SELECT * FROM %s LEFT JOIN %s ON %s = %s WHERE %s LIKE ?",
-                    new String[]{
+                    String.format(
+                            "SELECT * FROM %s LEFT JOIN %s ON %s = %s WHERE %s LIKE ?",
                             DatabaseTables.EDITIONS.getTableName(), DatabaseTables.BOOKS.getTableName(),
                             DatabaseTables.EDITIONS.BOOK, DatabaseTables.BOOKS.ID ,DatabaseTables.BOOKS.TITLE
-                    },
+                    ),
                     new SetVariable[]{
                             SetVariable.get(formatForLikeRequest(title))
                     }
@@ -398,10 +395,10 @@ public class DatabaseAPI {
         try {
             return fetchEntries(
                     Edition.class,
-                    "SELECT * FROM %s WHERE %s LIKE ?",
-                    new String[]{
+                    String.format(
+                            "SELECT * FROM %s WHERE %s LIKE ?",
                             DatabaseTables.EDITIONS.getTableName(), DatabaseTables.EDITIONS.ISBN
-                    },
+                    ),
                     new SetVariable[]{
                             SetVariable.get(formatForLikeRequest(isbn))
                     }
@@ -412,20 +409,18 @@ public class DatabaseAPI {
         }
     }
 
-
     public List<Edition> searchByAuthor(String author) {
         if(author == null) return new  ArrayList<>();
-        String sqlReq;
         SetVariable<String>[] toSet;
 
 
         // select * from edition inner join author_book on edition.book = author_book.book inner join writer on author_book.writer = writer.id;
-        String selectReq = "SELECT * FROM %s INNER JOIN %s ON %s = %s INNER JOIN %s ON %s = %s";
-        List<String> toFormat = new ArrayList<>(List.of(
+        String sqlReq = String.format(
+                "SELECT * FROM %s INNER JOIN %s ON %s = %s INNER JOIN %s ON %s = %s",
                 DatabaseTables.EDITIONS.getTableName(), DatabaseTables.AUTHOR_BOOK.getTableName(),
                 DatabaseTables.EDITIONS.BOOK, DatabaseTables.AUTHOR_BOOK.BOOK, DatabaseTables.WRITERS.getTableName(),
                 DatabaseTables.AUTHOR_BOOK.WRITER, DatabaseTables.WRITERS.ID
-        ));
+        );
 
 
         if(author.contains(" ")){
@@ -446,12 +441,11 @@ public class DatabaseAPI {
                     SetVariable.get(split[1])
             };
 
-            sqlReq = " WHERE (%s LIKE ? AND %s LIKE ?) OR (%s LIKE ? AND %s LIKE ?)";
-
-            toFormat.addAll(List.of(
+            sqlReq += String.format(
+                    " WHERE (%s LIKE ? AND %s LIKE ?) OR (%s LIKE ? AND %s LIKE ?)",
                     DatabaseTables.WRITERS.FIRST_NAME, DatabaseTables.WRITERS.LAST_NAME,
                     DatabaseTables.WRITERS.LAST_NAME, DatabaseTables.WRITERS.FIRST_NAME
-            ));
+            );
         } else {
             // No splitting, we just check both entries and pray
             toSet = new SetVariable[]{
@@ -459,21 +453,19 @@ public class DatabaseAPI {
                     SetVariable.get(formatForLikeRequest(author))
             };
 
-            sqlReq = " WHERE %s LIKE ? or %s LIKE ?";
-            toFormat.addAll(List.of(
+            sqlReq += String.format(
+                    " WHERE %s LIKE ? or %s LIKE ?",
                     DatabaseTables.WRITERS.FIRST_NAME, DatabaseTables.WRITERS.LAST_NAME
-            ));
+            );
         }
 
         try {
-            return fetchEntries(Edition.class, selectReq + sqlReq,
-                    toFormat.toArray(new String[0]), toSet);
+            return fetchEntries(Edition.class, sqlReq, toSet);
         } catch (SQLException e) {
             Logs.error(e);
             return null;
         }
     }
-
 
     /*
      * Return a User object on success, and null on failed login.
