@@ -41,9 +41,8 @@ public class DatabaseAPI {
         T apply(ResultSet rs) throws SQLException;
     }
 
-    // Mapper definition
-    private static final Map<Class<?>, RowMapper<?>> mappers = new HashMap<>();
 
+    private static final Map<Class<?>, RowMapper<?>> mappers = new HashMap<>();
     static {
         /*
          * Mappers definition.
@@ -394,7 +393,9 @@ public class DatabaseAPI {
                     new String[]{
                             DatabaseTables.EDITIONS.getTableName(), DatabaseTables.EDITIONS.ISBN
                     },
-                    new String[]{isbn}
+                    new String[]{
+                            formatForLikeRequest(isbn)
+                    }
             );
         } catch (SQLException e){
             Logs.error("Error searching by edition " + isbn);

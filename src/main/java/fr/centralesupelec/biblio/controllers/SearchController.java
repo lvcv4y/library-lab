@@ -82,8 +82,10 @@ public class SearchController {
             SearchTypes searchType = searchTypeChoiceBox.getSelectionModel().getSelectedItem();
             List<Edition> editionsToLoad = switch (searchType){
                 case BY_TITLE -> db.searchByTitle(newValue);
-                // TODO implement other types of search in DatabaseAPI
-                default -> null;
+                case BY_EDITION -> db.searchByEdition(newValue);
+                case BY_AUTHOR -> db.searchByAuthor(newValue);
+                // TODO implement keyword based search
+                default -> null; // Just in case
             };
 
             if(editionsToLoad != null)
