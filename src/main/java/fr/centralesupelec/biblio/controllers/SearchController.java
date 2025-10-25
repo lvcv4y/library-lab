@@ -22,7 +22,8 @@ public class SearchController {
     private enum SearchTypes {
         BY_TITLE("Titre", "Rechercher un titre..."),
         BY_AUTHOR("Auteur·e", "Rechercher un·e auteur·e..."),
-        BY_EDITION("Édition (ISBN)", "978XXXXXXXXXX");
+        BY_EDITION("Édition (ISBN)", "978XXXXXXXXXX"),
+        BY_KEYWORDS("Mots-clefs", "Fantaisie, Science-Fiction,...");
 
         private final String label;
         private final String prompt;
@@ -84,7 +85,7 @@ public class SearchController {
                 case BY_TITLE -> db.searchByTitle(newValue);
                 case BY_EDITION -> db.searchByEdition(newValue);
                 case BY_AUTHOR -> db.searchByAuthor(newValue);
-                // TODO implement keyword based search
+                case BY_KEYWORDS ->  db.searchByKeyword(newValue);
                 default -> null; // Just in case
             };
 

@@ -467,6 +467,41 @@ public class DatabaseAPI {
         }
     }
 
+    public List<Edition> searchByKeyword(String keywords) {
+        if(keywords == null) return new ArrayList<>();
+        SetVariable[] splitKeywords =
+                Arrays.stream(keywords.split(" "))
+                        .map(String::trim)
+                        .map(this::formatForLikeRequest)
+                        .map(SetVariable::get)
+                        .toArray(SetVariable[]::new);
+
+        // select * from edition inner join book_keyword on edition.book = book_keyword.book
+        // inner join keyword on book_keyword.keyword = keyword.id;
+        StringBuilder sqlReq = new StringBuilder(String.format(
+                "SELECT * FROM %s INNER JOIN %s ON %s = %s INNER JOIN %s ON %s = %s WHERE",
+                DatabaseTables.EDITIONS.getTableName(), DatabaseTables.BOOK_KEYWORD.getTableName(),
+                DatabaseTables.EDITIONS.BOOK, DatabaseTables.BOOK_KEYWORD.BOOK, DatabaseTables.KEYWORDS.getTableName(),
+                DatabaseTables.BOOK_KEYWORD.KEYWORD, DatabaseTables.KEYWORDS.ID
+        ));
+
+        for (int i = 0; i < splitKeywords.length; i++) {
+            String link = i == 0 ? " " : " OR ";
+            sqlReq.append(link).append(DatabaseTables.KEYWORDS.WORD).append(" LIKE ?");
+        }
+
+        try {
+            return fetchEntries(
+                    Edition.class,
+                    sqlReq.toString(),
+                    splitKeywords
+            );
+        } catch (SQLException e) {
+            Logs.error(e);
+            return null;
+        }
+    }
+
     /*
      * Return a User object on success, and null on failed login.
      */
