@@ -207,6 +207,34 @@ public class DatabaseAPI {
     }
 
     /**
+     * A more general definition of "withRow" : allows to search the database and fetch multiple entries
+     */
+    private <T> List<T> fetchEntries(Class<T> resultClass, String requestToPrepare,
+                                     String[] stringsToFormat, String[] stringsToSet) throws SQLException {
+        try(
+                PreparedStatement stmt = prepareStatement(
+                        String.format(
+                                requestToPrepare, (Object[]) stringsToFormat
+                        )
+                )
+        ){
+
+            for (int i = 0; i < stringsToSet.length; i++) {
+                stmt.setString(i + 1, stringsToSet[i]);
+            }
+
+            ResultSet rs =  stmt.executeQuery();
+
+            List<T> results = new ArrayList<>();
+
+            while(rs.next())
+                results.add(resultClass.cast(mappers.get(resultClass).apply(rs)));
+
+            return results;
+        }
+    }
+
+    /**
      * This method allows to get any object stored in database from its id.
      * This is where the whole mapper things get used.
      * We maybe could have used a class switch case block, but this is more time efficient
@@ -224,28 +252,20 @@ public class DatabaseAPI {
     }
     
     public List<Contributor> getContributorsOfEdition(String isbn) {
-        try(
-                PreparedStatement stmt = prepareStatement(
-                        // Only select the Contributor columns so we can instantiate it using the same mapper
-                        String.format(
-                                "SELECT %s, %s, %s FROM %s INNER JOIN %s ON %s = %s WHERE %s = ?",
-                                DatabaseTables.CONTRIBUTORS.ID, DatabaseTables.CONTRIBUTORS.FIRST_NAME,
-                                DatabaseTables.CONTRIBUTORS.LAST_NAME, DatabaseTables.CONTRIBUTORS.getTableName(),
-                                DatabaseTables.CONTRIBUTIONS.getTableName(), DatabaseTables.CONTRIBUTIONS.CONTRIBUTOR,
-                                DatabaseTables.CONTRIBUTORS.ID, DatabaseTables.CONTRIBUTIONS.ISBN
-                        )
-                )
-        ){
-            stmt.setString(1, isbn);
-            ResultSet rs =  stmt.executeQuery();
+        try {
 
-            List<Contributor> contributors = new ArrayList<>();
+            return fetchEntries(
+                    Contributor.class,
+                    "SELECT %s, %s, %s FROM %s INNER JOIN %s ON %s = %s WHERE %s = ?",
+                    new String[]{
+                            DatabaseTables.CONTRIBUTORS.ID, DatabaseTables.CONTRIBUTORS.FIRST_NAME,
+                            DatabaseTables.CONTRIBUTORS.LAST_NAME, DatabaseTables.CONTRIBUTORS.getTableName(),
+                            DatabaseTables.CONTRIBUTIONS.getTableName(), DatabaseTables.CONTRIBUTIONS.CONTRIBUTOR,
+                            DatabaseTables.CONTRIBUTORS.ID, DatabaseTables.CONTRIBUTIONS.ISBN
+                    },
+                    new String[]{isbn}
+            );
 
-            while(rs.next())
-                contributors.add((Contributor) mappers.get(Contributor.class).apply(rs));
-
-            return contributors;
-            
         } catch(SQLException e){
             Logs.error("Error getting contributors of edition " + isbn);
             return null;
@@ -333,37 +353,114 @@ public class DatabaseAPI {
 
         return null;
     }
+    
+    private String formatForLikeRequest(String s){
+        return "%" + s
+                .replace("!", "!!")
+                .replace("%", "!%")
+                .replace("_", "!_")
+                .replace("[", "![") + "%";
+    }
+
 
     public List<Edition> searchByTitle(String title) {
-        try(
-                PreparedStatement stmt = prepareStatement(
-                        String.format(
-                                "SELECT * FROM %s LEFT JOIN %s ON %s = %s WHERE %s LIKE ?",
-                                DatabaseTables.EDITIONS.getTableName(), DatabaseTables.BOOKS.getTableName(),
-                                DatabaseTables.EDITIONS.BOOK, DatabaseTables.BOOKS.ID ,DatabaseTables.BOOKS.TITLE
-                        )
-                )
-        ){
-            title = title
-                    .replace("!", "!!")
-                    .replace("%", "!%")
-                    .replace("_", "!_")
-                    .replace("[", "![");
-            stmt.setString(1, "%" + title + "%");
-            ResultSet rs =  stmt.executeQuery();
+        if(title == null) return new  ArrayList<>();
 
-            List<Edition> editions = new ArrayList<>();
-
-            while(rs.next())
-                editions.add((Edition) mappers.get(Edition.class).apply(rs));
-
-            return editions;
-
-        } catch(SQLException e){
+        try {
+            return fetchEntries(
+                    Edition.class,
+                    "SELECT * FROM %s LEFT JOIN %s ON %s = %s WHERE %s LIKE ?",
+                    new String[]{
+                            DatabaseTables.EDITIONS.getTableName(), DatabaseTables.BOOKS.getTableName(),
+                            DatabaseTables.EDITIONS.BOOK, DatabaseTables.BOOKS.ID ,DatabaseTables.BOOKS.TITLE
+                    },
+                    new String[]{
+                            formatForLikeRequest(title)
+                    }
+            );
+        } catch (SQLException e) {
             Logs.error("Error searching by title " + title);
             return null;
         }
     }
+    
+    public List<Edition> searchByEdition(String isbn){
+        if(isbn == null) return new  ArrayList<>();
+
+        try {
+            return fetchEntries(
+                    Edition.class,
+                    "SELECT * FROM %s WHERE %s LIKE ?",
+                    new String[]{
+                            DatabaseTables.EDITIONS.getTableName(), DatabaseTables.EDITIONS.ISBN
+                    },
+                    new String[]{isbn}
+            );
+        } catch (SQLException e){
+            Logs.error("Error searching by edition " + isbn);
+            return null;
+        }
+    }
+
+
+    public List<Edition> searchByAuthor(String author) {
+        if(author == null) return new  ArrayList<>();
+        String sqlReq;
+        String[] toSet;
+
+
+        // select * from edition inner join author_book on edition.book = author_book.book inner join writer on author_book.writer = writer.id;
+        String selectReq = "SELECT * FROM %s INNER JOIN %s ON %s = %s INNER JOIN %s ON %s = %s";
+        List<String> toFormat = new ArrayList<>(List.of(
+                DatabaseTables.EDITIONS.getTableName(), DatabaseTables.AUTHOR_BOOK.getTableName(),
+                DatabaseTables.EDITIONS.BOOK, DatabaseTables.AUTHOR_BOOK.BOOK, DatabaseTables.WRITERS.getTableName(),
+                DatabaseTables.AUTHOR_BOOK.WRITER, DatabaseTables.WRITERS.ID
+        ));
+
+
+        if(author.contains(" ")){
+
+            // Yes, the following code could be made shorter using streams and/or for-loop with modulos,
+            // but that would make it quite unreadable (and probably slower).
+
+            String[] split = author.split(" ",2); // = {firstName, lastName} or vice versa
+
+            // format them
+            split[0] = formatForLikeRequest(split[0]);
+            split[1] = formatForLikeRequest(split[1]);
+
+            toSet = new String[]{
+                    split[0],
+                    split[1],
+                    split[0],
+                    split[1]
+            };
+
+            sqlReq = " WHERE (%s LIKE ? AND %s LIKE ?) OR (%s LIKE ? AND %s LIKE ?)";
+
+            toFormat.addAll(List.of(
+                    DatabaseTables.WRITERS.FIRST_NAME, DatabaseTables.WRITERS.LAST_NAME,
+                    DatabaseTables.WRITERS.LAST_NAME, DatabaseTables.WRITERS.FIRST_NAME
+            ));
+        } else {
+            // No splitting, we just check both entries and pray
+            toSet = new String[]{formatForLikeRequest(author), formatForLikeRequest(author)};
+
+            sqlReq = " WHERE %s LIKE ? or %s LIKE ?";
+            toFormat.addAll(List.of(
+                    DatabaseTables.WRITERS.FIRST_NAME, DatabaseTables.WRITERS.LAST_NAME
+            ));
+        }
+
+        try {
+            return fetchEntries(Edition.class, selectReq + sqlReq,
+                    toFormat.toArray(new String[0]), toSet);
+        } catch (SQLException e) {
+            Logs.error(e);
+            return null;
+        }
+    }
+
 
     /*
      * Return a User object on success, and null on failed login.
