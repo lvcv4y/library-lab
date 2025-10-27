@@ -234,7 +234,7 @@ public class DatabaseAPI {
 
     /**
      * A more general definition of "withRow" : allows to search the database and fetch multiple entries.
-     * Values to set are specified through the SetVariable class, to that it is possible to use PreparedStatement::set*
+     * Values to set are specified through the SetVariable class, so that it is possible to use PreparedStatement::set*
      * method adapted to variable type.
      */
     private <T> List<T> fetchEntries(Class<T> resultClass, String requestToPrepare,
@@ -495,6 +495,66 @@ public class DatabaseAPI {
                     Edition.class,
                     sqlReq.toString(),
                     splitKeywords
+            );
+        } catch (SQLException e) {
+            Logs.error(e);
+            return null;
+        }
+    }
+
+    public boolean isEditionAvailableUntil(String isbn, Date end) {
+        try (
+                // select * from borrow_history inner join stock on stock.id = stock_id
+                // inner join edition on edition.isbn = stock.isbn;
+                PreparedStatement stmt = prepareStatement(
+                        String.format(
+                            "SELECT * FROM %s INNER JOIN %s ON %s = %s" +
+                                " INNER JOIN %s ON %s = %s WHERE %s = ? AND %s = TRUE AND %s < ?",
+                            DatabaseTables.BORROW_HISTORY.getTableName(), DatabaseTables.STOCK.getTableName(),
+                            DatabaseTables.STOCK.ID, DatabaseTables.BORROW_HISTORY.STOCK_ID,
+                            DatabaseTables.EDITIONS.getTableName(), DatabaseTables.EDITIONS.ISBN, DatabaseTables.STOCK.ISBN,
+                            DatabaseTables.EDITIONS.ISBN, DatabaseTables.BORROW_HISTORY.RETRIEVED, DatabaseTables.BORROW_HISTORY.START
+                        )
+                )
+        ){
+            stmt.setString(1, isbn);
+            stmt.setDate(2, end);
+            ResultSet rs = stmt.executeQuery();
+            return rs.next();
+
+        } catch (SQLException e) {
+            Logs.error(e);
+            return false;
+        }
+    }
+
+    public List<BorrowEntry> getOngoingBorrowFrom(int userId){
+        try {
+            return fetchEntries(
+                    BorrowEntry.class,
+                    String.format(
+                            "SELECT * FROM %s WHERE %s = FALSE AND %s = ?",
+                            DatabaseTables.BORROW_HISTORY.getTableName(), DatabaseTables.BORROW_HISTORY.RETRIEVED,
+                            DatabaseTables.BORROW_HISTORY.USER
+                    ),
+                    new SetVariable[]{ SetVariable.get(userId) }
+            );
+        } catch (SQLException e) {
+            Logs.error(e);
+            return null;
+        }
+    }
+
+    public List<BorrowRequest> getBorrowRequestWithStatus(int userId, BorrowRequest.StatusValues status){
+        try {
+            return fetchEntries(
+                    BorrowRequest.class,
+                    String.format(
+                            "SELECT * FROM %s WHERE %s = %s AND %s = ?",
+                            DatabaseTables.BORROW_REQUEST.getTableName(), DatabaseTables.BORROW_REQUEST.STATUS,
+                            status, DatabaseTables.BORROW_REQUEST.USER
+                    ),
+                    new SetVariable[]{ SetVariable.get(userId) }
             );
         } catch (SQLException e) {
             Logs.error(e);
