@@ -4,6 +4,7 @@ import fr.centralesupelec.biblio.sql_dataclasses.*;
 import fr.centralesupelec.biblio.sql_tables.DatabaseTables;
 import fr.centralesupelec.biblio.sql_tables.SqlTable;
 
+import java.io.IOException;
 import java.sql.*;
 import java.sql.Date;
 import java.util.*;
@@ -563,6 +564,121 @@ public class DatabaseAPI {
             Logs.error(e);
             return null;
         }
+    }
+
+    public boolean hasUserAlreadyAskedToBorrow(String isbn, int userId) {
+        try (
+                PreparedStatement stmt = prepareStatement(
+                        String.format(
+                                "SELECT * FROM %s WHERE %s = ? AND %s = ? AND %s = ?",
+                                DatabaseTables.BORROW_REQUEST.getTableName(), DatabaseTables.BORROW_REQUEST.ISBN,
+                                DatabaseTables.BORROW_REQUEST.STATUS, DatabaseTables.BORROW_REQUEST.USER
+                        )
+                )
+        ){
+            stmt.setString(1, isbn);
+            stmt.setString(2, BorrowRequest.StatusValues.PENDING.toString());
+            stmt.setInt(3, userId);
+            ResultSet rs = stmt.executeQuery();
+            return rs.next();
+
+        } catch (SQLException e) {
+            Logs.error(e);
+            return false;
+        }
+    }
+
+    public boolean canUserBorrowAnotherBook(User user) {
+
+        // Maybe could be optimised with a count and a cross product..
+        List<BorrowRequest> reqs;
+        List<BorrowEntry> borrowed;
+        try {
+            reqs = fetchEntries(
+                    BorrowRequest.class,
+                    String.format(
+                            "SELECT * FROM %s WHERE %s = ?",
+                            DatabaseTables.BORROW_REQUEST.getTableName(), DatabaseTables.BORROW_REQUEST.USER
+                    ),
+                    new SetVariable[]{ SetVariable.get(user.id()) }
+            );
+
+            borrowed = fetchEntries(
+                    BorrowEntry.class,
+                    String.format(
+                            "SELECT * FROM %s WHERE %s = ? AND %s = 0",
+                            DatabaseTables.BORROW_HISTORY.getTableName(), DatabaseTables.BORROW_HISTORY.USER,
+                            DatabaseTables.BORROW_HISTORY.RETRIEVED
+                    ),
+                    new SetVariable[]{ SetVariable.get(user.id()) }
+            );
+        } catch (SQLException e) {
+            Logs.error(e);
+            return false;
+        }
+
+        return (reqs.size() + borrowed.size() + 1 <= user.borrowGroup().maxAmount());
+    }
+
+    public boolean isUserBlackListed(int userId) {
+        try (
+                PreparedStatement stmt = prepareStatement(
+                        String.format(
+                                "SELECT * FROM %s WHERE %s = ? AND %s <= NOW() AND NOW() <= %s",
+                                DatabaseTables.BLACKLIST_SANCTION.getTableName(),
+                                DatabaseTables.BLACKLIST_SANCTION.USER, DatabaseTables.BLACKLIST_SANCTION.START,
+                                DatabaseTables.BLACKLIST_SANCTION.END
+                        )
+                )
+        ){
+            stmt.setInt(1, userId);
+            ResultSet rs = stmt.executeQuery();
+            return rs.next();
+
+        } catch (SQLException e) {
+            Logs.error(e);
+            return false;
+        }
+    }
+
+
+    /* INSERTS */
+
+    /**
+     * General insert row method. The SetVariable's are passed as a list to make its making
+     * easier from stream (practical for mapping).
+     */
+    private int insertRow(String statementToPrepare, List<SetVariable<?>> valuesToInsert){
+        try (
+                PreparedStatement stmt = prepareStatement(statementToPrepare)
+        ){
+
+            for (int i = 0; i < valuesToInsert.size(); i++) {
+                valuesToInsert.get(i).set(stmt, i + 1);
+            }
+
+            return stmt.executeUpdate();
+
+        } catch (SQLException e) {
+            Logs.error(e);
+            return -1;
+        }
+    }
+
+    public int makeBorrowRequest(String isbn, int userId){
+        return insertRow(
+                String.format(
+                        "INSERT INTO %s (%s, %s, %s, %s) VALUES (?, ?, ?, NOW())",
+                        DatabaseTables.BORROW_REQUEST.getTableName(), DatabaseTables.BORROW_REQUEST.STATUS,
+                        DatabaseTables.BORROW_REQUEST.USER, DatabaseTables.BORROW_REQUEST.ISBN,
+                        DatabaseTables.BORROW_REQUEST.SENT_DATE
+                ),
+                List.of(
+                        SetVariable.get(BorrowRequest.StatusValues.PENDING.toString()),
+                        SetVariable.get(userId),
+                        SetVariable.get(isbn)
+                )
+        );
     }
 
     /*
