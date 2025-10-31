@@ -1,6 +1,7 @@
 package fr.centralesupelec.biblio.controllers;
 
 import fr.centralesupelec.biblio.LibraryApplication;
+import fr.centralesupelec.biblio.controllers.searchers.SearchEditionController;
 import fr.centralesupelec.biblio.utils.Logs;
 import fr.centralesupelec.biblio.utils.Popup;
 import javafx.fxml.FXML;

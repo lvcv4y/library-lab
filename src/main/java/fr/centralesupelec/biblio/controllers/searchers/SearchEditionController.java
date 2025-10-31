@@ -1,6 +1,8 @@
-package fr.centralesupelec.biblio.controllers;
+package fr.centralesupelec.biblio.controllers.searchers;
 
 import fr.centralesupelec.biblio.LibraryApplication;
+import fr.centralesupelec.biblio.controllers.EditionViewController;
+import fr.centralesupelec.biblio.controllers.MainController;
 import fr.centralesupelec.biblio.controllers.edition_tiles.BookTileController;
 import fr.centralesupelec.biblio.sql_dataclasses.Edition;
 import fr.centralesupelec.biblio.utils.DatabaseAPI;

@@ -1,4 +1,4 @@
-package fr.centralesupelec.biblio.controllers;
+package fr.centralesupelec.biblio.controllers.searchers;
 
 import fr.centralesupelec.biblio.LibraryApplication;
 import fr.centralesupelec.biblio.utils.Logs;
