@@ -120,7 +120,7 @@ public class MainController {
             newTabContent = fxmlLoader.load();
         } catch (IOException e) {
             Popup.error("Failed to load FXML: " + e.getMessage());
-            Logs.error(Arrays.toString(e.getStackTrace()));
+            Logs.error(e);
             return;
         }
 

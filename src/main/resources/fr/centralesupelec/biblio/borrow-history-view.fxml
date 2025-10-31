@@ -8,7 +8,7 @@
 
 <VBox alignment="TOP_CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity"
       minWidth="-Infinity" prefWidth="500.0" spacing="20.0" xmlns="http://javafx.com/javafx/17"
-      xmlns:fx="http://javafx.com/fxml/1" fx:controller="fr.centralesupelec.biblio.controllers.BorrowHistoryController">
+      xmlns:fx="http://javafx.com/fxml/1" fx:controller="fr.centralesupelec.biblio.controllers.searchers.BorrowHistoryController">
    <children>
       <Label text="Historiques des emprunts">
          <font>

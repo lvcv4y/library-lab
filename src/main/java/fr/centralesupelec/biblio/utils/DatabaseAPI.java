@@ -528,16 +528,19 @@ public class DatabaseAPI {
         }
     }
 
-    public List<BorrowEntry> getOngoingBorrowFrom(int userId){
+    public List<BorrowEntry> getBorrowFrom(int userId, boolean retrieved){
         try {
             return fetchEntries(
                     BorrowEntry.class,
                     String.format(
-                            "SELECT * FROM %s WHERE %s = FALSE AND %s = ?",
+                            "SELECT * FROM %s WHERE %s = ? AND %s = ?",
                             DatabaseTables.BORROW_HISTORY.getTableName(), DatabaseTables.BORROW_HISTORY.RETRIEVED,
                             DatabaseTables.BORROW_HISTORY.USER
                     ),
-                    new SetVariable[]{ SetVariable.get(userId) }
+                    new SetVariable[]{
+                            SetVariable.get(retrieved ? 1 : 0),
+                            SetVariable.get(userId)
+                    }
             );
         } catch (SQLException e) {
             Logs.error(e);
