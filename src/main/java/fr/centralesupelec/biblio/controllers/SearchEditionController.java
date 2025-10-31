@@ -6,6 +6,7 @@ import fr.centralesupelec.biblio.sql_dataclasses.Edition;
 import fr.centralesupelec.biblio.utils.DatabaseAPI;
 import fr.centralesupelec.biblio.utils.Logs;
 import fr.centralesupelec.biblio.utils.Popup;
+import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -18,7 +19,7 @@ import javafx.scene.layout.TilePane;
 import java.io.IOException;
 import java.util.List;
 
-public class SearchController {
+public class SearchEditionController extends SearchController<Edition> {
 
     private enum SearchTypes {
         BY_TITLE("Titre", "Rechercher un titre..."),
@@ -63,13 +64,16 @@ public class SearchController {
     private final MainController mainController;
     private final static DatabaseAPI db = DatabaseAPI.getInstance();  // Static because it's a singleton
 
-    public SearchController(MainController parentMainController) {
+    public SearchEditionController(MainController parentMainController) {
+        super("book-tile.fxml");
         this.mainController = parentMainController;
         this.currentSearchType = SearchTypes.BY_TITLE;
     }
 
+    @Override
     @FXML
-    private void initialize() {
+    protected void initialize() {
+        super.initialize();
         // Initialize Search Options
         for (SearchTypes searchType : SearchTypes.values()) {
             searchTypeChoiceBox.getItems().add(searchType);
@@ -79,7 +83,7 @@ public class SearchController {
         searchTypeChoiceBox.getSelectionModel().select(currentSearchType);
         searchField.setPromptText(currentSearchType.getPrompt());
 
-        searchField.textProperty().addListener((observable, oldValue, newValue) -> {
+        /*searchField.textProperty().addListener((observable, oldValue, newValue) -> {
             if(newValue.isEmpty()) return; // TODO sets default value? (= newest books?)
             SearchTypes searchType = searchTypeChoiceBox.getSelectionModel().getSelectedItem();
             List<Edition> editionsToLoad = switch (searchType){
@@ -92,10 +96,37 @@ public class SearchController {
 
             if(editionsToLoad != null)
                 loadEditions(editionsToLoad);
-        });
+        });*/
     }
 
-    public void loadEditions(List<Edition> editions){
+    @Override
+    protected List<Edition> search(String searchTerm) {
+        SearchTypes searchType = searchTypeChoiceBox.getSelectionModel().getSelectedItem();
+        return switch (searchType){
+            case BY_TITLE -> db.searchByTitle(searchTerm);
+            case BY_EDITION -> db.searchByEdition(searchTerm);
+            case BY_AUTHOR -> db.searchByAuthor(searchTerm);
+            case BY_KEYWORDS ->  db.searchByKeyword(searchTerm);
+            default -> null; // Just in case
+        };
+    }
+
+    @Override
+    protected ObservableList<Node> getObservableList() {
+        return resultPane.getChildren();
+    }
+
+    @Override
+    protected Object getController(Edition e) {
+        return new BookTileController(e);
+    }
+
+    @Override
+    protected TextField getSearchTextField() {
+        return searchField;
+    }
+
+    /*public void loadEditions(List<Edition> editions){
         resultPane.getChildren().clear();
 
         for (Edition edition : editions) {
@@ -129,7 +160,7 @@ public class SearchController {
 
             resultPane.getChildren().add(tile);
         }
-    }
+    }*/
 
     public void onSearchTypeChoiceBoxAction(ActionEvent actionEvent) {
         currentSearchType = searchTypeChoiceBox.getSelectionModel().getSelectedItem();

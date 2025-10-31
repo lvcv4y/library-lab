@@ -27,7 +27,8 @@ public class MainController {
         // controllerClass passed will be instantiated with the current MainController instance as a constructor argument.
         // Keep null if ya don't need it.
         NEW_ITEMS("Nouveautés", false, null, null),
-        SEARCH("Rechercher", true, "search-view.fxml", SearchController.class),;
+        SEARCH("Rechercher", true, "search-view.fxml", SearchEditionController.class),
+        BORROW_HISTORY("Mes anciennes réservations", false, "borrow-history-view.fxml", null);
 
 
         private final String visibleName;
