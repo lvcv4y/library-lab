@@ -550,11 +550,11 @@ public class DatabaseAPI {
             return fetchEntries(
                     BorrowRequest.class,
                     String.format(
-                            "SELECT * FROM %s WHERE %s = %s AND %s = ?",
+                            "SELECT * FROM %s WHERE %s = ? AND %s = ?",
                             DatabaseTables.BORROW_REQUEST.getTableName(), DatabaseTables.BORROW_REQUEST.STATUS,
-                            status, DatabaseTables.BORROW_REQUEST.USER
+                            DatabaseTables.BORROW_REQUEST.USER
                     ),
-                    new SetVariable[]{ SetVariable.get(userId) }
+                    new SetVariable[]{ SetVariable.get(status.toString()), SetVariable.get(userId) }
             );
         } catch (SQLException e) {
             Logs.error(e);
