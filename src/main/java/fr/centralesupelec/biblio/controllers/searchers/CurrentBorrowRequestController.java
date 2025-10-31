@@ -2,7 +2,6 @@ package fr.centralesupelec.biblio.controllers.searchers;
 
 import fr.centralesupelec.biblio.controllers.edition_tiles.BorrowTileController;
 import fr.centralesupelec.biblio.sql_dataclasses.BorrowRequest;
-import fr.centralesupelec.biblio.sql_dataclasses.Edition;
 import fr.centralesupelec.biblio.sql_dataclasses.User;
 import fr.centralesupelec.biblio.utils.DatabaseAPI;
 import fr.centralesupelec.biblio.utils.LocalCache;
@@ -14,18 +13,15 @@ import javafx.scene.layout.VBox;
 
 import java.util.List;
 
-public class CurrentBorrowRequestController extends SearchController<Edition> {
+public class CurrentBorrowRequestController extends SearchController<BorrowRequest> {
 
     @FXML
     private VBox rowVBox;
 
-    private static List<Edition> getDefaultValues(){
+    private static List<BorrowRequest> getDefaultValues(){
         User user = LocalCache.currentUser;
         DatabaseAPI db = DatabaseAPI.getInstance();
-        return db.getBorrowRequestWithStatus(user.id(), BorrowRequest.StatusValues.PENDING)
-                .stream()
-                .map(BorrowRequest::edition)
-                .toList();
+        return db.getBorrowRequestWithStatus(user.id(), BorrowRequest.StatusValues.PENDING);
     }
 
     public CurrentBorrowRequestController(){
@@ -39,13 +35,14 @@ public class CurrentBorrowRequestController extends SearchController<Edition> {
     }
 
     @Override
-    protected Object getController(Edition o) {
-        return new BorrowTileController(o, true);
+    protected Object getController(BorrowRequest o) {
+        return new BorrowTileController(o);
     }
+
 
     // TODO implement search?
     @Override
-    protected List<Edition> search(String searchTerm) {
+    protected List<BorrowRequest> search(String searchTerm) {
         return null;
     }
 
