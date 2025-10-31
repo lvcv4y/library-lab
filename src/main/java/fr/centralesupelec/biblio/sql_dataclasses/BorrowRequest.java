@@ -5,7 +5,7 @@ import java.util.Date;
 public record BorrowRequest(
         int id,
         Date sentDate,
-        String status,
+        String status, // TODO change to enum values
         Edition edition,
         User user
 ) {
@@ -13,6 +13,7 @@ public record BorrowRequest(
     public enum StatusValues {
         RETRIEVED("approved"),
         PENDING("pending"),
+        CANCELLED("cancelled"),
         REFUSED("refused");
 
         private final String sqlName;

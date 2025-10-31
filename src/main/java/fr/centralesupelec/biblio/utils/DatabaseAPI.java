@@ -4,7 +4,6 @@ import fr.centralesupelec.biblio.sql_dataclasses.*;
 import fr.centralesupelec.biblio.sql_tables.DatabaseTables;
 import fr.centralesupelec.biblio.sql_tables.SqlTable;
 
-import java.io.IOException;
 import java.sql.*;
 import java.sql.Date;
 import java.util.*;
@@ -645,10 +644,10 @@ public class DatabaseAPI {
     /* INSERTS */
 
     /**
-     * General insert row method. The SetVariable's are passed as a list to make its making
+     * General insert/update row method. The SetVariable's are passed as a list to make its making
      * easier from stream (practical for mapping).
      */
-    private int insertRow(String statementToPrepare, List<SetVariable<?>> valuesToInsert){
+    private int insertOrUpdateRow(String statementToPrepare, List<SetVariable<?>> valuesToInsert){
         try (
                 PreparedStatement stmt = prepareStatement(statementToPrepare)
         ){
@@ -666,7 +665,7 @@ public class DatabaseAPI {
     }
 
     public int makeBorrowRequest(String isbn, int userId){
-        return insertRow(
+        return insertOrUpdateRow(
                 String.format(
                         "INSERT INTO %s (%s, %s, %s, %s) VALUES (?, ?, ?, NOW())",
                         DatabaseTables.BORROW_REQUEST.getTableName(), DatabaseTables.BORROW_REQUEST.STATUS,
@@ -677,6 +676,22 @@ public class DatabaseAPI {
                         SetVariable.get(BorrowRequest.StatusValues.PENDING.toString()),
                         SetVariable.get(userId),
                         SetVariable.get(isbn)
+                )
+        );
+    }
+
+    /* UPDATES */
+
+    public int changeBorrowRequestStatus(int requestId, BorrowRequest.StatusValues status){
+        return insertOrUpdateRow(
+                String.format(
+                        "UPDATE %s SET %s = ? WHERE %s = ? LIMIT 1",
+                        DatabaseTables.BORROW_REQUEST.getTableName(), DatabaseTables.BORROW_REQUEST.STATUS,
+                        DatabaseTables.BORROW_REQUEST.ID
+                ),
+                List.of(
+                        SetVariable.get(status.toString()),
+                        SetVariable.get(requestId)
                 )
         );
     }

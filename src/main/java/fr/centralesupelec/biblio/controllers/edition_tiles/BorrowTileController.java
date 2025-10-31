@@ -2,6 +2,7 @@ package fr.centralesupelec.biblio.controllers.edition_tiles;
 
 import fr.centralesupelec.biblio.sql_dataclasses.BorrowRequest;
 import fr.centralesupelec.biblio.sql_dataclasses.Edition;
+import fr.centralesupelec.biblio.utils.DatabaseAPI;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.layout.VBox;
@@ -24,7 +25,7 @@ public class BorrowTileController extends EditionTileController {
 
     public BorrowTileController(BorrowRequest request) {
         super(request.edition());
-        this.isCancellable = false;
+        this.isCancellable = true;
         this.request = request;
     }
 
@@ -32,7 +33,18 @@ public class BorrowTileController extends EditionTileController {
     protected void initialize() {
         super.initialize();
         if(this.isCancellable && this.request != null) {
-            // TODO set actionButton
+
+            cancelButton.setOnAction(event -> {
+                DatabaseAPI.getInstance().changeBorrowRequestStatus(
+                        request.id(),
+                        BorrowRequest.StatusValues.CANCELLED
+                );
+                // TODO update parent?
+                // that'll do for now
+                buttonVbox.setVisible(false);
+                buttonVbox.setManaged(false);
+            });
+
         } else {
             buttonVbox.setVisible(false);
             buttonVbox.setManaged(false);
