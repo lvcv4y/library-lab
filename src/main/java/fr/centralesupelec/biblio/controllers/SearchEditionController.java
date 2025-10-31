@@ -82,21 +82,11 @@ public class SearchEditionController extends SearchController<Edition> {
         // Default one
         searchTypeChoiceBox.getSelectionModel().select(currentSearchType);
         searchField.setPromptText(currentSearchType.getPrompt());
+    }
 
-        /*searchField.textProperty().addListener((observable, oldValue, newValue) -> {
-            if(newValue.isEmpty()) return; // TODO sets default value? (= newest books?)
-            SearchTypes searchType = searchTypeChoiceBox.getSelectionModel().getSelectedItem();
-            List<Edition> editionsToLoad = switch (searchType){
-                case BY_TITLE -> db.searchByTitle(newValue);
-                case BY_EDITION -> db.searchByEdition(newValue);
-                case BY_AUTHOR -> db.searchByAuthor(newValue);
-                case BY_KEYWORDS ->  db.searchByKeyword(newValue);
-                default -> null; // Just in case
-            };
-
-            if(editionsToLoad != null)
-                loadEditions(editionsToLoad);
-        });*/
+    public void onSearchTypeChoiceBoxAction(ActionEvent actionEvent) {
+        currentSearchType = searchTypeChoiceBox.getSelectionModel().getSelectedItem();
+        searchField.setPromptText(currentSearchType.getPrompt());
     }
 
     @Override
@@ -126,44 +116,24 @@ public class SearchEditionController extends SearchController<Edition> {
         return searchField;
     }
 
-    /*public void loadEditions(List<Edition> editions){
-        resultPane.getChildren().clear();
+    @Override
+    protected Node getNodeFromObject(Edition o){
+        Node n = super.getNodeFromObject(o);
+        n.setOnMouseClicked(event -> {
+            if(event.getClickCount() < 2) return;
 
-        for (Edition edition : editions) {
-            Node tile;
-            FXMLLoader tileLoader =  new FXMLLoader(LibraryApplication.class.getResource("book-tile.fxml"));
-            tileLoader.setController(new BookTileController(edition));
+            Node tabContent;
+            FXMLLoader contentLoader =  new FXMLLoader(LibraryApplication.class.getResource("edition-view.fxml"));
+            contentLoader.setController(new EditionViewController(o));
 
             try {
-                tile = tileLoader.load();
+                tabContent = contentLoader.load();
+                mainController.addNewTab("Détails - " + o.book().title(), tabContent, true);
             } catch (IOException e) {
                 Logs.error(e);
-                Popup.error("Impossible de charger l'affichage d'un livre : " + e.getMessage());
-                continue;
+                Popup.error("Impossible d'ouvrir la page d'information du livre : " + e.getMessage());
             }
-
-            tile.setOnMouseClicked(event -> {
-                if(event.getClickCount() < 2) return;
-
-                Node tabContent;
-                FXMLLoader contentLoader =  new FXMLLoader(LibraryApplication.class.getResource("edition-view.fxml"));
-                contentLoader.setController(new EditionViewController(edition));
-
-                try {
-                    tabContent = contentLoader.load();
-                    mainController.addNewTab("Détails - " + edition.book().title(), tabContent, true);
-                } catch (IOException e) {
-                    Logs.error(e);
-                    Popup.error("Impossible d'ouvrir la page d'information du livre : " + e.getMessage());
-                }
-            });
-
-            resultPane.getChildren().add(tile);
-        }
-    }*/
-
-    public void onSearchTypeChoiceBoxAction(ActionEvent actionEvent) {
-        currentSearchType = searchTypeChoiceBox.getSelectionModel().getSelectedItem();
-        searchField.setPromptText(currentSearchType.getPrompt());
+        });
+        return n;
     }
 }
