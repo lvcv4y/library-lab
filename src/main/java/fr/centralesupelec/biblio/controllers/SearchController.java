@@ -25,7 +25,10 @@ public abstract class SearchController<T> {
 
     @FXML
     protected void initialize() {
-        this.getSearchTextField().textProperty().addListener(
+        TextField field = this.getSearchTextField();
+        if(field == null) return;
+
+        field.textProperty().addListener(
                 (observable, oldValue, newValue) -> {
                     if(newValue == null || newValue.isEmpty()) return; // load(defaultNodes);
 
@@ -38,7 +41,10 @@ public abstract class SearchController<T> {
 
     protected Node getNodeFromObject(T object){
         FXMLLoader loader =  new FXMLLoader(LibraryApplication.class.getResource(fxmlResourcePath));
-        loader.setController(this.getController(object));
+
+        Object controller = this.getController(object);
+        if(controller != null)
+            loader.setController(this.getController(object));
 
         try {
             return loader.load();
@@ -49,8 +55,11 @@ public abstract class SearchController<T> {
     }
 
     protected void load(List<T> toLoad){
-        this.getObservableList().clear();
-        this.getObservableList().addAll(
+        ObservableList<Node> nodes = this.getObservableList();
+        if(nodes == null) return;
+
+        nodes.clear();
+        nodes.addAll(
                 toLoad
                         .stream()
                         .map(this::getNodeFromObject)
