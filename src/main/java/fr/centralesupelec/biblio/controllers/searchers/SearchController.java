@@ -16,21 +16,32 @@ public abstract class SearchController<T> {
     protected final String fxmlResourcePath;
 
     // TODO default values?
-    // protected final List<Node> defaultNodes;
+    protected final List<T> defaultValues;
 
-    public SearchController(String fxmlResourcePath /*, List<T> defaultValues*/) {
+    public SearchController(String fxmlResourcePath) {
+        this(fxmlResourcePath,null);
+    }
+
+    public SearchController(String fxmlResourcePath, List<T> defaultValues) {
         this.fxmlResourcePath = fxmlResourcePath;
-        // this.defaultNodes = defaultValues.stream().map(this::getNodeFromObject).toList();
+        this.defaultValues = defaultValues;
     }
 
     @FXML
     protected void initialize() {
+        if(defaultValues != null)
+            load(defaultValues);
+
         TextField field = this.getSearchTextField();
         if(field == null) return;
 
         field.textProperty().addListener(
                 (observable, oldValue, newValue) -> {
-                    if(newValue == null || newValue.isEmpty()) return; // load(defaultNodes);
+                    if(newValue == null || newValue.isEmpty()){
+                        if(defaultValues != null)
+                            load(defaultValues);
+                        return;
+                    }
 
                     List<T> toLoad = search(newValue);
                     if(toLoad != null)

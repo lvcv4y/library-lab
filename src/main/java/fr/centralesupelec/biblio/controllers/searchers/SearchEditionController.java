@@ -67,7 +67,7 @@ public class SearchEditionController extends SearchController<Edition> {
     private final static DatabaseAPI db = DatabaseAPI.getInstance();  // Static because it's a singleton
 
     public SearchEditionController(MainController parentMainController) {
-        super("book-tile.fxml");
+        super("book-tile.fxml"); // TODO default values? newest books?
         this.mainController = parentMainController;
         this.currentSearchType = SearchTypes.BY_TITLE;
     }
