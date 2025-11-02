@@ -2,7 +2,7 @@ package fr.centralesupelec.biblio.controllers.searchers;
 
 import fr.centralesupelec.biblio.LibraryApplication;
 import fr.centralesupelec.biblio.controllers.EditionViewController;
-import fr.centralesupelec.biblio.controllers.homes.parentController;
+import fr.centralesupelec.biblio.controllers.homes.HomeController;
 import fr.centralesupelec.biblio.controllers.edition_tiles.BookTileController;
 import fr.centralesupelec.biblio.sql_dataclasses.Edition;
 import fr.centralesupelec.biblio.utils.DatabaseAPI;
@@ -63,10 +63,10 @@ public class SearchEditionController extends SearchController<Edition> {
     private TilePane resultPane;
 
     private SearchTypes currentSearchType;
-    private final parentController mainController;
+    private final HomeController mainController;
     private final static DatabaseAPI db = DatabaseAPI.getInstance();  // Static because it's a singleton
 
-    public SearchEditionController(parentController parentController) {
+    public SearchEditionController(HomeController parentController) {
         super("book-tile.fxml"); // TODO default values? newest books?
         this.mainController = parentController;
         this.currentSearchType = SearchTypes.BY_TITLE;

@@ -10,7 +10,7 @@ import javafx.scene.control.TabPane;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 
-public class MainController extends parentController {
+public class MainController extends HomeController {
     @FXML
     private ListView<TabContract> tabMenu;
 

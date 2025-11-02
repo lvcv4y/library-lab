@@ -10,7 +10,7 @@ import javafx.scene.Node;
 
 import java.io.IOException;
 
-public abstract class parentController {
+public abstract class HomeController {
 
     @FXML
     protected void initialize(){
@@ -38,7 +38,7 @@ public abstract class parentController {
             try {
                 fxmlLoader.setController(
                         selectedTab.getControllerClass()
-                                .getDeclaredConstructor(parentController.class)
+                                .getDeclaredConstructor(HomeController.class)
                                 .newInstance(this)
                 );
             } catch (ReflectiveOperationException e) {
