@@ -2,6 +2,7 @@ package fr.centralesupelec.biblio.utils;
 
 import fr.centralesupelec.biblio.sql_dataclasses.*;
 import fr.centralesupelec.biblio.sql_tables.DatabaseTables;
+import fr.centralesupelec.biblio.sql_tables.PrimaryKeyIdentifiedTable;
 import fr.centralesupelec.biblio.sql_tables.SqlTable;
 
 import java.sql.*;
@@ -56,6 +57,23 @@ public class DatabaseAPI {
 
         public static SetVariable<Date> get(Date d) {
             return new SetVariable<>(d, st -> ((int pos, Date d2) -> st.setDate(pos, d2)));
+        }
+
+        // Unsupported for Java 17 :(
+        /*public static <T> SetVariable get(T o) {
+            return switch(o) {
+                case String s -> SetVariable.get(s);
+                case Integer i -> SetVariable.get(i);
+                case Date d -> SetVariable.get((Date) d);
+            };
+        }*/
+
+        // Method to use in case of unknown type
+        public static <T> SetVariable<?> getUnknown(T o) {
+            if(o instanceof String) return SetVariable.get((String) o);
+            if(o instanceof Integer) return SetVariable.get((Integer) o);
+            if(o instanceof Date) return SetVariable.get((Date) o);
+            return null; // Not supported
         }
     }
 
@@ -715,6 +733,32 @@ public class DatabaseAPI {
     }
 
     /* UPDATES */
+    public <T> void updateSingleColumn(Identifiable<?> identifiable, String column, T newValue){
+        SetVariable<?> setVar = SetVariable.getUnknown(newValue);
+        SetVariable<?> primaryKey = SetVariable.getUnknown(identifiable.getId());
+
+        if(setVar == null)
+            throw new IllegalArgumentException("The value passed has an unsupported type.");
+
+        SqlTable table = DatabaseTables.fromLinkedClass(identifiable.getClass());
+
+        if(table == null)
+            throw new IllegalArgumentException("Cannot verify the column name.");
+
+        if(!table.isValidColumn(column))
+            throw new IllegalArgumentException("The column name " + column + " is invalid.");
+
+        if(!(table instanceof PrimaryKeyIdentifiedTable))
+            throw new IllegalArgumentException("The table " + table + " has no \"primary key\".");
+
+        insertOrUpdateRow(
+                String.format(
+                        "UPDATE %s SET %s = ? WHERE %s = ? LIMIT 1",
+                        table.getTableName(), column, ((PrimaryKeyIdentifiedTable) table).getPrimaryKeyColumn()
+                ),
+                List.of(setVar, primaryKey)
+        );
+    }
 
     public int changeBorrowRequestStatus(int requestId, BorrowRequest.StatusValues status){
         return insertOrUpdateRow(

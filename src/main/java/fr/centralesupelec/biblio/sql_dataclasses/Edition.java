@@ -8,5 +8,9 @@ public record Edition(
         int releaseYear,
         Book book,
         List<Contributor> contributors
-) {
+) implements Identifiable<String> {
+    @Override
+    public String id() {
+        return isbn;
+    }
 }

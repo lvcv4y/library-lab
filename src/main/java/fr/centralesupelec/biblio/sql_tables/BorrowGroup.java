@@ -2,7 +2,7 @@ package fr.centralesupelec.biblio.sql_tables;
 
 import java.util.List;
 
-public class BorrowGroup extends SqlTable {
+public class BorrowGroup extends SqlTable implements PrimaryKeyIdentifiedTable {
     public final String ID;
     public final String NAME;
     public final String MAX_AMOUNT;
@@ -23,5 +23,10 @@ public class BorrowGroup extends SqlTable {
     @Override
     public boolean isValidColumn(String col) {
         return columns.contains(col);
+    }
+
+    @Override
+    public String getPrimaryKeyColumn() {
+        return ID;
     }
 }

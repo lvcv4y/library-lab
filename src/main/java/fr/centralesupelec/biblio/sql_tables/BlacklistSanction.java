@@ -2,7 +2,7 @@ package fr.centralesupelec.biblio.sql_tables;
 
 import java.util.List;
 
-public class BlacklistSanction extends SqlTable {
+public class BlacklistSanction extends SqlTable implements PrimaryKeyIdentifiedTable {
     public final String ID;
     public final String START;
     public final String END;
@@ -25,5 +25,10 @@ public class BlacklistSanction extends SqlTable {
     @Override
     public boolean isValidColumn(String col) {
         return columns.contains(col);
+    }
+
+    @Override
+    public String getPrimaryKeyColumn() {
+        return ID;
     }
 }

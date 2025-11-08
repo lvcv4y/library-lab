@@ -1,14 +1,14 @@
 package fr.centralesupelec.biblio.controllers.table_browser;
 
+import fr.centralesupelec.biblio.sql_dataclasses.Identifiable;
 import fr.centralesupelec.biblio.sql_tables.SqlTable;
 import fr.centralesupelec.biblio.utils.DatabaseAPI;
 import fr.centralesupelec.biblio.utils.Logs;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
-import javafx.scene.control.ChoiceBox;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
+import javafx.scene.control.cell.TextFieldTableCell;
+import javafx.scene.input.KeyCode;
 
 import java.util.List;
 
@@ -48,8 +48,27 @@ public abstract class TableBrowserController<T> {
         for(TableColumnContract<T> colContract : getColumns()){
             TableColumn<T, String> col = new TableColumn<>(colContract.getLabel());
             col.setCellValueFactory(
-                    p -> new SimpleStringProperty(colContract.getLinkedProperty(p.getValue()))
+                    p ->
+                            new SimpleStringProperty(colContract.getLinkedProperty(p.getValue()))
             );
+
+            col.setCellFactory(TextFieldTableCell.forTableColumn());
+
+            col.setOnEditCommit(event -> {
+                String s = event.getNewValue();
+                if(s == null) return;
+
+                T o = event.getRowValue();
+                TableColumnContract<T> column = getColumns()[event.getTablePosition().getColumn()];
+
+                if(!(o instanceof Identifiable<?>)) return;
+                db.updateSingleColumn((Identifiable<?>) o, column.getColumnName(), s);
+
+                System.out.println("New String:" + s);
+                System.out.println("Row: " + o);
+                System.out.println("column: " + column);
+            });
+
             tableView.getColumns().add(col);
             searchMethodChoiceBox.getItems().add(new LabeledColumnContact(colContract));
         }
@@ -67,9 +86,13 @@ public abstract class TableBrowserController<T> {
             tableView.getItems().addAll((List<T>) db.searchByColumn(linkedSqlTable().getLinkedClass(), colName, newValue));
         });
 
+        tableView.setEditable(true);
+        tableView.getSelectionModel().cellSelectionEnabledProperty().set(true);
+
         tableView.getItems().addAll((List<T>) db.getRows(linkedSqlTable().getLinkedClass()));
         searchMethodChoiceBox.getSelectionModel().select(0);
     }
+
 
     public abstract TableColumnContract<T>[] getColumns();
     public abstract SqlTable linkedSqlTable();

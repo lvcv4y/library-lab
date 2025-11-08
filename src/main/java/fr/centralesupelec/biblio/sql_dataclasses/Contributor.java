@@ -1,10 +1,10 @@
 package fr.centralesupelec.biblio.sql_dataclasses;
 
 public record Contributor(
-        int id,
+        Integer id,
         String firstName,
         String lastName
-) {
+) implements Identifiable<Integer> {
 
     public String prettyName() {
         return firstName + " " + lastName.toUpperCase();

@@ -2,7 +2,7 @@ package fr.centralesupelec.biblio.sql_tables;
 
 import java.util.List;
 
-public class User extends SqlTable {
+public class User extends SqlTable implements PrimaryKeyIdentifiedTable {
     public final String ID;
     public final String EMAIL;
     public final String FIRST_NAME;
@@ -29,5 +29,10 @@ public class User extends SqlTable {
     @Override
     public boolean isValidColumn(String col) {
         return columns.contains(col);
+    }
+
+    @Override
+    public String getPrimaryKeyColumn() {
+        return ID;
     }
 }

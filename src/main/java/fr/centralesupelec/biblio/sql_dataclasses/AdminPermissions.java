@@ -1,6 +1,6 @@
 package fr.centralesupelec.biblio.sql_dataclasses;
 
-public enum AdminPermissions {
+public enum AdminPermissions implements Identifiable<Integer> {
     SUPER_ADMIN(1), MODERATOR(2);
 
     private final int id;
@@ -8,7 +8,8 @@ public enum AdminPermissions {
         this.id = id;
     }
 
-    public int getId() {
+    @Override
+    public Integer id() {
         return id;
     }
 

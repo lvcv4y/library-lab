@@ -3,7 +3,7 @@ package fr.centralesupelec.biblio.sql_tables;
 import java.util.ArrayList;
 import java.util.List;
 
-public class BorrowHistory extends SqlTable {
+public class BorrowHistory extends SqlTable implements PrimaryKeyIdentifiedTable {
     public final String ID;
     public final String START;
     public final String DUE_TO;
@@ -28,5 +28,10 @@ public class BorrowHistory extends SqlTable {
     @Override
     public boolean isValidColumn(String col) {
         return columns.contains(col);
+    }
+
+    @Override
+    public String getPrimaryKeyColumn() {
+        return ID;
     }
 }

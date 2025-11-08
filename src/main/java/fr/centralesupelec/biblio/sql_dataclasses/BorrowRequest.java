@@ -3,12 +3,12 @@ package fr.centralesupelec.biblio.sql_dataclasses;
 import java.util.Date;
 
 public record BorrowRequest(
-        int id,
+        Integer id,
         Date sentDate,
         String status, // TODO change to enum values
         Edition edition,
         User user
-) {
+) implements Identifiable<Integer> {
 
     public enum StatusValues {
         RETRIEVED("approved"),

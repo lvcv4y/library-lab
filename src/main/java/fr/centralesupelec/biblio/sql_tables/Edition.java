@@ -2,7 +2,7 @@ package fr.centralesupelec.biblio.sql_tables;
 
 import java.util.List;
 
-public class Edition extends SqlTable {
+public class Edition extends SqlTable implements PrimaryKeyIdentifiedTable {
     public final String ISBN;
     public final String EDITOR;
     public final String RELEASE_YEAR;
@@ -23,5 +23,10 @@ public class Edition extends SqlTable {
     @Override
     public boolean isValidColumn(String col) {
         return columns.contains(col);
+    }
+
+    @Override
+    public String getPrimaryKeyColumn() {
+        return ISBN;
     }
 }
