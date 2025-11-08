@@ -275,6 +275,40 @@ public class DatabaseAPI {
         // SqlTable is Edition, it is the only one with a string id.
         return withRow(isbn, (RowMapper<Edition>) mappers.get(Edition.class));
     }
+
+    public <T> List<T> getRows(Class<T> clazz){
+        try {
+            SqlTable table = DatabaseTables.fromLinkedClass(clazz);
+            return fetchEntries(
+                    clazz, String.format("SELECT * FROM %s", table.getTableName()), new SetVariable[0]
+            );
+        } catch (SQLException e) {
+            Logs.error(e);
+            return null;
+        }
+    }
+
+    public <T> List<T> searchByColumn(Class<T> clazz, String column, String value) {
+        try {
+            SqlTable table = DatabaseTables.fromLinkedClass(clazz);
+
+            if(!table.isValidColumn(column)){
+                Logs.error(String.format("Column %s is not valid", column));
+                return null;
+            }
+
+            return fetchEntries(
+                    clazz,
+                    String.format("SELECT * FROM %s WHERE %s LIKE ?", table.getTableName(), column),
+                    new SetVariable[]{
+                            SetVariable.get(formatForLikeRequest(value))
+                    }
+            );
+        } catch (SQLException e){
+            Logs.error(e);
+            return null;
+        }
+    }
     
     public List<Contributor> getContributorsOfEdition(String isbn) {
         try {

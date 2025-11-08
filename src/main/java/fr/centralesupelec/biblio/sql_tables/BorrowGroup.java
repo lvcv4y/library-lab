@@ -1,10 +1,14 @@
 package fr.centralesupelec.biblio.sql_tables;
 
+import java.util.List;
+
 public class BorrowGroup extends SqlTable {
     public final String ID;
     public final String NAME;
     public final String MAX_AMOUNT;
     public final String MAX_DURATION;
+
+    private final List<String> columns;
 
     public BorrowGroup(String tableName, Class<?> linkedClass) {
         super(tableName, linkedClass);
@@ -12,5 +16,12 @@ public class BorrowGroup extends SqlTable {
         this.NAME = tableName + ".name";
         this.MAX_AMOUNT = tableName + ".max_amount";
         this.MAX_DURATION = tableName + ".max_duration";
+
+        columns = List.of(ID, NAME, MAX_AMOUNT, MAX_DURATION);
+    }
+
+    @Override
+    public boolean isValidColumn(String col) {
+        return columns.contains(col);
     }
 }

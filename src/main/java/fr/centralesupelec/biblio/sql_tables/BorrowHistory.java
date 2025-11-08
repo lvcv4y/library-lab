@@ -1,5 +1,8 @@
 package fr.centralesupelec.biblio.sql_tables;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class BorrowHistory extends SqlTable {
     public final String ID;
     public final String START;
@@ -7,6 +10,8 @@ public class BorrowHistory extends SqlTable {
     public final String RETRIEVED;
     public final String STOCK_ID;
     public final String USER;
+
+    private final List<String> columns;
 
     public BorrowHistory(String tableName, Class<?> linkedClass){
         super(tableName, linkedClass);
@@ -16,5 +21,12 @@ public class BorrowHistory extends SqlTable {
         this.RETRIEVED = tableName + ".retrieved";
         this.STOCK_ID = tableName + ".stock_id";
         this.USER = tableName + ".user";
+
+        columns = List.of(ID, START, DUE_TO, RETRIEVED, STOCK_ID, USER);
+    }
+
+    @Override
+    public boolean isValidColumn(String col) {
+        return columns.contains(col);
     }
 }

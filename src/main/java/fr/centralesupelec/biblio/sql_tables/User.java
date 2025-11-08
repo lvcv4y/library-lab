@@ -1,5 +1,7 @@
 package fr.centralesupelec.biblio.sql_tables;
 
+import java.util.List;
+
 public class User extends SqlTable {
     public final String ID;
     public final String EMAIL;
@@ -8,6 +10,8 @@ public class User extends SqlTable {
     public final String PASSWORD;
     public final String PERMISSION;
     public final String BORROW_GROUP;
+
+    private final List<String> columns;
 
     public User(String tableName, Class<?> linkedClass) {
         super(tableName, linkedClass);
@@ -18,5 +22,12 @@ public class User extends SqlTable {
         this.PASSWORD = tableName + ".password";
         this.PERMISSION = tableName + ".permission";
         this.BORROW_GROUP = tableName + ".borrow_group";
+
+        columns = List.of(ID, EMAIL, FIRST_NAME, LAST_NAME, PASSWORD, PERMISSION, BORROW_GROUP);
+    }
+
+    @Override
+    public boolean isValidColumn(String col) {
+        return columns.contains(col);
     }
 }
