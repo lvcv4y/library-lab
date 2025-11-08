@@ -1,8 +1,16 @@
 package fr.centralesupelec.biblio.controllers.table_browser;
 
 public interface TableColumnContract<T> {
+
+    enum ColumnType {
+        TEXT, DATE
+    }
+
     String getColumnName();
-    String getLinkedProperty(T o);
+    Object getLinkedProperty(T o);
+    default ColumnType getType(){
+        return ColumnType.TEXT;
+    }
 
     default String getLabel(){
         return getColumnName();
@@ -11,18 +19,4 @@ public interface TableColumnContract<T> {
     default String getPromptText(){
         return "Rechercher par " + getLabel() + "...";
     }
-
-    /*static TableColumnContract simpleColumn(String columnName, String property) {
-        return new TableColumnContract() {
-            @Override
-            public String getColumnName() {
-                return columnName;
-            }
-
-            @Override
-            public String getLinkedProperty() {
-                return property;
-            }
-        };
-    }*/
 }

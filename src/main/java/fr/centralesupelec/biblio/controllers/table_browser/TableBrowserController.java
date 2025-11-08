@@ -3,16 +3,82 @@ package fr.centralesupelec.biblio.controllers.table_browser;
 import fr.centralesupelec.biblio.sql_dataclasses.Identifiable;
 import fr.centralesupelec.biblio.sql_tables.SqlTable;
 import fr.centralesupelec.biblio.utils.DatabaseAPI;
-import fr.centralesupelec.biblio.utils.Logs;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.TextFieldTableCell;
 import javafx.scene.input.KeyCode;
 
+import java.sql.Date;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.format.FormatStyle;
 import java.util.List;
 
 public abstract class TableBrowserController<T> {
+
+    class DateEditingCell extends TableCell<T, Date> {
+
+        private DatePicker datePicker;
+
+        private DateEditingCell() {
+        }
+
+        @Override
+        public void startEdit() {
+            if (!isEmpty()) {
+                super.startEdit();
+                createDatePicker();
+                setText(null);
+                setGraphic(datePicker);
+            }
+        }
+
+        @Override
+        public void cancelEdit() {
+            super.cancelEdit();
+
+            setText(getDate().toString());
+            setGraphic(null);
+        }
+
+        @Override
+        public void updateItem(Date item, boolean empty) {
+            super.updateItem(item, empty);
+
+            if (empty) {
+                setText(null);
+                setGraphic(null);
+            } else {
+                if (isEditing()) {
+                    if (datePicker != null) {
+                        datePicker.setValue(getDate());
+                    }
+                    setText(null);
+                    setGraphic(datePicker);
+                } else {
+                    setText(getDate().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)));
+                    setGraphic(null);
+                }
+            }
+        }
+
+        private void createDatePicker() {
+
+            datePicker = new DatePicker(getItem().toLocalDate());
+            datePicker.setMinWidth(this.getWidth() - this.getGraphicTextGap() * 2);
+            datePicker.setOnAction((e) -> {
+                System.out.println("Committed: " + datePicker.getValue().toString());
+                commitEdit(Date.valueOf(datePicker.getValue()));
+            });
+        }
+
+        private LocalDate getDate() {
+            return getItem() == null ? LocalDate.now() : getItem().toLocalDate();
+        }
+    }
 
     public static final DatabaseAPI db = DatabaseAPI.getInstance();
 
@@ -46,30 +112,57 @@ public abstract class TableBrowserController<T> {
     @FXML
     protected void initialize() {
         for(TableColumnContract<T> colContract : getColumns()){
-            TableColumn<T, String> col = new TableColumn<>(colContract.getLabel());
-            col.setCellValueFactory(
-                    p ->
-                            new SimpleStringProperty(colContract.getLinkedProperty(p.getValue()))
-            );
 
-            col.setCellFactory(TextFieldTableCell.forTableColumn());
+            TableColumn<T, ?> genCol;
 
-            col.setOnEditCommit(event -> {
-                String s = event.getNewValue();
-                if(s == null) return;
+            // Make column editable only if the column name is defined (== has a meaning)
+            // TODO add proper dedicated field (?) (it'll shit on search to do so, but that's unsearchable as such)
+            if(colContract.getColumnName() != null){
+                if(colContract.getType() == TableColumnContract.ColumnType.DATE) {
+                    TableColumn<T, Date> col = new TableColumn<>(colContract.getColumnName());
+                    col.setCellFactory((TableColumn<T, Date> param) -> new DateEditingCell());
+                    col.setCellValueFactory(p ->
+                            new SimpleObjectProperty<>((Date) colContract.getLinkedProperty(p.getValue()))
+                    );
+
+                    genCol = col;
+                } else { // Defaults to classical TEXT
+
+                    TableColumn<T, String> col = new TableColumn<>(colContract.getLabel());
+                    col.setCellFactory(TextFieldTableCell.forTableColumn());
+                    col.setCellValueFactory(
+                            p ->
+                                    new SimpleStringProperty(colContract.getLinkedProperty(p.getValue()).toString())
+                    );
+
+                    genCol = col;
+                }
+            } else {
+                TableColumn<T, String> col = new TableColumn<>(colContract.getLabel());
+                col.setCellValueFactory(
+                        p ->
+                                new SimpleStringProperty(colContract.getLinkedProperty(p.getValue()).toString())
+                );
+                genCol = col;
+            }
+
+
+            genCol.setOnEditCommit(event -> {
+                Object newValue = event.getNewValue();
+                if(newValue == null) return;
 
                 T o = event.getRowValue();
                 TableColumnContract<T> column = getColumns()[event.getTablePosition().getColumn()];
 
                 if(!(o instanceof Identifiable<?>)) return;
-                db.updateSingleColumn((Identifiable<?>) o, column.getColumnName(), s);
+                db.updateSingleColumn((Identifiable<?>) o, column.getColumnName(), newValue);
 
-                System.out.println("New String:" + s);
+                System.out.println("New String:" + newValue);
                 System.out.println("Row: " + o);
                 System.out.println("column: " + column);
             });
 
-            tableView.getColumns().add(col);
+            tableView.getColumns().add(genCol);
             searchMethodChoiceBox.getItems().add(new LabeledColumnContact(colContract));
         }
 
@@ -81,6 +174,8 @@ public abstract class TableBrowserController<T> {
             if(newValue == null || newValue.isEmpty()) return;
 
             String colName = searchMethodChoiceBox.getSelectionModel().getSelectedItem().getInnerContract().getColumnName();
+
+            if(colName == null) return;
 
             tableView.getItems().clear();
             tableView.getItems().addAll((List<T>) db.searchByColumn(linkedSqlTable().getLinkedClass(), colName, newValue));
