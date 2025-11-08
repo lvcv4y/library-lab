@@ -39,6 +39,11 @@ public class StockBrowserController extends TableBrowserController<PhysicalBook>
         public String getLabel() {
             return label;
         }
+
+        @Override
+        public boolean isSearchable() {
+            return true;
+        }
     }
 
     public StockBrowserController(HomeController homeController) {}

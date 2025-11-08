@@ -8,17 +8,18 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.TextFieldTableCell;
-import javafx.scene.input.KeyCode;
 
 import java.sql.Date;
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 import java.util.List;
 
 public abstract class TableBrowserController<T> {
 
+    /**
+     * Date Editing Cell, took and adapted from: <a href="https://gist.github.com/haisi/0a82e17daf586c9bab52">gitHub</a>
+     */
     class DateEditingCell extends TableCell<T, Date> {
 
         private DatePicker datePicker;
@@ -115,11 +116,10 @@ public abstract class TableBrowserController<T> {
 
             TableColumn<T, ?> genCol;
 
-            // Make column editable only if the column name is defined (== has a meaning)
-            // TODO add proper dedicated field (?) (it'll shit on search to do so, but that's unsearchable as such)
+            // Make column editable only if what is shown has a real meaning for the given table.
             if(colContract.getColumnName() != null){
                 if(colContract.getType() == TableColumnContract.ColumnType.DATE) {
-                    TableColumn<T, Date> col = new TableColumn<>(colContract.getColumnName());
+                    TableColumn<T, Date> col = new TableColumn<>(colContract.getLabel());
                     col.setCellFactory((TableColumn<T, Date> param) -> new DateEditingCell());
                     col.setCellValueFactory(p ->
                             new SimpleObjectProperty<>((Date) colContract.getLinkedProperty(p.getValue()))
@@ -163,7 +163,9 @@ public abstract class TableBrowserController<T> {
             });
 
             tableView.getColumns().add(genCol);
-            searchMethodChoiceBox.getItems().add(new LabeledColumnContact(colContract));
+
+            if(colContract.isSearchable())
+                searchMethodChoiceBox.getItems().add(new LabeledColumnContact(colContract));
         }
 
         searchMethodChoiceBox.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
@@ -172,13 +174,11 @@ public abstract class TableBrowserController<T> {
 
         searchField.textProperty().addListener((observable, oldValue, newValue) -> {
             if(newValue == null || newValue.isEmpty()) return;
-
-            String colName = searchMethodChoiceBox.getSelectionModel().getSelectedItem().getInnerContract().getColumnName();
-
-            if(colName == null) return;
-
-            tableView.getItems().clear();
-            tableView.getItems().addAll((List<T>) db.searchByColumn(linkedSqlTable().getLinkedClass(), colName, newValue));
+            TableColumnContract<T> column = searchMethodChoiceBox.getSelectionModel().getSelectedItem().getInnerContract();
+            if(column.isSearchable()) {
+                tableView.getItems().clear();
+                tableView.getItems().addAll(column.search((Class<T>) linkedSqlTable().getLinkedClass(), newValue));
+            }
         });
 
         tableView.setEditable(true);
