@@ -9,7 +9,7 @@ public interface TableColumnContract<T> {
     DatabaseAPI db = DatabaseAPI.getInstance();
 
     enum ColumnType {
-        TEXT, DATE
+        TEXT, DATE, ENUM
     }
 
     String getColumnName();

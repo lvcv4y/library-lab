@@ -1,6 +1,8 @@
 package fr.centralesupelec.biblio.sql_dataclasses;
 
-public enum AdminPermissions implements Identifiable<Integer> {
+import fr.centralesupelec.biblio.controllers.table_browser.ComboBoxSelectable;
+
+public enum AdminPermissions implements Identifiable<Integer>, ComboBoxSelectable {
     SUPER_ADMIN(1), MODERATOR(2);
 
     private final int id;
@@ -21,5 +23,10 @@ public enum AdminPermissions implements Identifiable<Integer> {
         }
 
         return null;
+    }
+
+    @Override
+    public String getLabel() {
+        return this.toString();
     }
 }

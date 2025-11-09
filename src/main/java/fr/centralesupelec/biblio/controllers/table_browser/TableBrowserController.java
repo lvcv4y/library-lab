@@ -6,6 +6,8 @@ import fr.centralesupelec.biblio.utils.DatabaseAPI;
 import fr.centralesupelec.biblio.utils.Logs;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.TextFieldTableCell;
@@ -19,8 +21,10 @@ import java.util.List;
 // TODO make ChoiceBox for enums
 public abstract class TableBrowserController<T> {
 
+    // Inner classes
+
     /**
-     * Date Editing Cell, took and adapted from: <a href="https://gist.github.com/haisi/0a82e17daf586c9bab52">gitHub</a>
+     * Date Selector Cell, took and adapted from: <a href="https://gist.github.com/haisi/0a82e17daf586c9bab52">gitHub</a>
      */
     class DateEditingCell extends TableCell<T, Date> {
 
@@ -83,7 +87,94 @@ public abstract class TableBrowserController<T> {
         }
     }
 
-    public static final DatabaseAPI db = DatabaseAPI.getInstance();
+    /**
+     * Combo box selector cell: only allow the selection in a given set of values.
+     * took and adapted from: <a href="https://gist.github.com/haisi/0a82e17daf586c9bab52">gitHub</a>
+     */
+    class ComboBoxEditingCell extends TableCell<T, ComboBoxSelectable> {
+
+        private ComboBox<ComboBoxSelectable> comboBox;
+        private final ObservableList<ComboBoxSelectable> values;
+
+        public ComboBoxEditingCell(ComboBoxSelectable[] values) {
+            this.values = FXCollections.observableArrayList(values);
+        }
+
+        @Override
+        public void startEdit() {
+            if (!isEmpty()) {
+                super.startEdit();
+                createComboBox();
+                setText(null);
+                setGraphic(comboBox);
+            }
+        }
+
+        @Override
+        public void cancelEdit() {
+            super.cancelEdit();
+
+            setText(getObj().getLabel());
+            setGraphic(null);
+        }
+
+        @Override
+        public void updateItem(ComboBoxSelectable item, boolean empty) {
+            super.updateItem(item, empty);
+
+            if (empty) {
+                setText(null);
+                setGraphic(null);
+            } else {
+                if (isEditing()) {
+                    if (comboBox != null) {
+                        comboBox.setValue(getObj());
+                    }
+                    setText(getObj().getLabel());
+                    setGraphic(comboBox);
+                } else {
+                    setText(getObj().getLabel());
+                    setGraphic(null);
+                }
+            }
+        }
+
+        private void createComboBox() {
+            comboBox = new ComboBox<>(values);
+            comboBoxConverter(comboBox);
+            comboBox.valueProperty().set(getObj());
+            comboBox.setMinWidth(this.getWidth() - this.getGraphicTextGap() * 2);
+            comboBox.setOnAction((e) -> {
+                System.out.println("Committed: " + comboBox.getSelectionModel().getSelectedItem());
+                commitEdit(comboBox.getSelectionModel().getSelectedItem());
+            });
+//            comboBox.focusedProperty().addListener((ObservableValue<? extends Boolean> observable, Boolean oldValue, Boolean newValue) -> {
+//                if (!newValue) {
+//                    commitEdit(comboBox.getSelectionModel().getSelectedItem());
+//                }
+//            });
+        }
+
+        private void comboBoxConverter(ComboBox<ComboBoxSelectable> comboBox) {
+            // Define rendering of the list of values in ComboBox drop down.
+            comboBox.setCellFactory((c) -> new ListCell<>() {
+                @Override
+                protected void updateItem(ComboBoxSelectable item, boolean empty) {
+                    super.updateItem(item, empty);
+
+                    if (item == null || empty) {
+                        setText(null);
+                    } else {
+                        setText(item.getLabel());
+                    }
+                }
+            });
+        }
+
+        private ComboBoxSelectable getObj() {
+            return getItem() != null ? getItem() : () -> "";
+        }
+    }
 
     private class LabeledColumnContact {
         private final TableColumnContract<T> innerContract;
@@ -101,6 +192,9 @@ public abstract class TableBrowserController<T> {
             return this.innerContract;
         }
     }
+
+    public static final DatabaseAPI db = DatabaseAPI.getInstance();
+
 
     @FXML
     private TextField searchField;
@@ -125,6 +219,25 @@ public abstract class TableBrowserController<T> {
                     col.setCellFactory((TableColumn<T, Date> param) -> new DateEditingCell());
                     col.setCellValueFactory(p ->
                             new SimpleObjectProperty<>((Date) colContract.getLinkedProperty(p.getValue()))
+                    );
+
+                    genCol = col;
+                } else if(colContract.getType() == TableColumnContract.ColumnType.ENUM) {
+
+                    if(!(colContract instanceof TableColumnComboContract<? extends ComboBoxSelectable>)){
+                        Logs.error("The Column contract does not implements TableColumnComboContract. Meaning: among what values should the column be chosen?");
+                        continue;
+                    }
+
+                    TableColumn<T, ComboBoxSelectable> col = new TableColumn<>(colContract.getLabel());
+                    col.setCellFactory((TableColumn<T, ComboBoxSelectable> param) ->
+                            new ComboBoxEditingCell(
+                                    ((TableColumnComboContract<? extends ComboBoxSelectable>) colContract).getValues()
+                            )
+                    );
+
+                    col.setCellValueFactory(p ->
+                            new SimpleObjectProperty<>((ComboBoxSelectable) colContract.getLinkedProperty(p.getValue()))
                     );
 
                     genCol = col;
