@@ -1,5 +1,7 @@
 package fr.centralesupelec.biblio.controllers.table_browser;
 
+import fr.centralesupelec.biblio.AdminSanctionConfirmController;
+import fr.centralesupelec.biblio.LibraryApplication;
 import fr.centralesupelec.biblio.controllers.homes.HomeController;
 import fr.centralesupelec.biblio.controllers.table_browser.abstractions.*;
 import fr.centralesupelec.biblio.sql_dataclasses.AdminPermissions;
@@ -8,6 +10,16 @@ import fr.centralesupelec.biblio.sql_dataclasses.User;
 import fr.centralesupelec.biblio.sql_tables.DatabaseTables;
 import fr.centralesupelec.biblio.sql_tables.SqlTable;
 import fr.centralesupelec.biblio.utils.DatabaseAPI;
+import fr.centralesupelec.biblio.utils.Logs;
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
+import javafx.scene.input.MouseButton;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
+import javafx.stage.StageStyle;
+
+import java.io.IOException;
 
 public class UsersBrowserController extends TableBrowserController<User> {
 
@@ -72,5 +84,34 @@ public class UsersBrowserController extends TableBrowserController<User> {
     @Override
     public SqlTable linkedSqlTable() {
         return DatabaseTables.USERS;
+    }
+
+    @Override
+    @FXML
+    protected void initialize(){
+        super.initialize();
+
+        tableView.setOnMouseClicked(mouseEvent -> {
+            if(mouseEvent.getButton() != MouseButton.SECONDARY) return;
+
+            User target = tableView.getSelectionModel().getSelectedItem();
+            if(target == null) return;
+
+            try {
+                FXMLLoader fxmlLoader = new FXMLLoader(LibraryApplication.class.getResource("admin-add-sanction.fxml"));
+                fxmlLoader.setController(new AdminSanctionConfirmController(target));
+
+                Stage stage = new Stage();
+                stage.initModality(Modality.APPLICATION_MODAL);
+                stage.initStyle(StageStyle.UNDECORATED); // TODO Maybe change it when styling the app?
+                stage.setTitle("Sanctionner");
+
+                stage.setScene(new Scene(fxmlLoader.load()));
+                stage.show();
+
+            } catch(IOException e){
+                Logs.error(e);
+            }
+        });
     }
 }

@@ -222,7 +222,7 @@ public abstract class TableBrowserController<T> {
     private ChoiceBox<LabeledColumnContact> searchMethodChoiceBox;
 
     @FXML
-    private TableView<T> tableView;
+    protected TableView<T> tableView;
 
     @SuppressWarnings("unchecked")
     @FXML
