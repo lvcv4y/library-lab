@@ -11,13 +11,13 @@ import java.util.function.Function;
  */
 public class SimpleColumnContract<T> implements TableColumnContract<T> {
 
-    private final String columnName;
-    private final Function<T, ?> propertyFetcher;
-    private final String label;
-    private final ColumnType type;
-    private final boolean isSearchable;
-    private final Function<String, List<T>> alternativeSearch;
-    private final String promptText;
+    protected final String columnName;
+    protected final Function<T, ?> propertyFetcher;
+    protected final String label;
+    protected final ColumnType type;
+    protected final boolean isSearchable;
+    protected final Function<String, List<T>> alternativeSearch;
+    protected final String promptText;
 
     // By default, disable search for weird types.
     public SimpleColumnContract(String columnName, String label, Function<T, ?> propertyFetcher, ColumnType type) {

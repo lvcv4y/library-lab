@@ -11,6 +11,7 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.TextFieldTableCell;
+import javafx.util.StringConverter;
 
 import java.sql.Date;
 import java.time.LocalDate;
@@ -92,7 +93,6 @@ public abstract class TableBrowserController<T> {
      * took and adapted from: <a href="https://gist.github.com/haisi/0a82e17daf586c9bab52">gitHub</a>
      */
     class ComboBoxEditingCell extends TableCell<T, ComboBoxSelectable> {
-
         private ComboBox<ComboBoxSelectable> comboBox;
         private final ObservableList<ComboBoxSelectable> values;
 
@@ -141,6 +141,20 @@ public abstract class TableBrowserController<T> {
 
         private void createComboBox() {
             comboBox = new ComboBox<>(values);
+
+            comboBox.setConverter(new StringConverter<ComboBoxSelectable>() {
+                @Override
+                public String toString(ComboBoxSelectable comboBoxSelectable) {
+                    return comboBoxSelectable.getLabel();
+                }
+
+                @Override
+                public ComboBoxSelectable fromString(String s) {
+                    Logs.error("That was called, and that's not a good thing..");
+                    return null;
+                }
+            });
+
             comboBoxConverter(comboBox);
             comboBox.valueProperty().set(getObj());
             comboBox.setMinWidth(this.getWidth() - this.getGraphicTextGap() * 2);
@@ -148,11 +162,6 @@ public abstract class TableBrowserController<T> {
                 System.out.println("Committed: " + comboBox.getSelectionModel().getSelectedItem());
                 commitEdit(comboBox.getSelectionModel().getSelectedItem());
             });
-//            comboBox.focusedProperty().addListener((ObservableValue<? extends Boolean> observable, Boolean oldValue, Boolean newValue) -> {
-//                if (!newValue) {
-//                    commitEdit(comboBox.getSelectionModel().getSelectedItem());
-//                }
-//            });
         }
 
         private void comboBoxConverter(ComboBox<ComboBoxSelectable> comboBox) {
@@ -172,7 +181,17 @@ public abstract class TableBrowserController<T> {
         }
 
         private ComboBoxSelectable getObj() {
-            return getItem() != null ? getItem() : () -> "";
+            return getItem() != null ? getItem() : new ComboBoxSelectable() {
+                @Override
+                public String getLabel() {
+                    return "";
+                }
+
+                @Override
+                public Object getSqlValue() {
+                    return null;
+                }
+            };
         }
     }
 
@@ -224,7 +243,7 @@ public abstract class TableBrowserController<T> {
                     genCol = col;
                 } else if(colContract.getType() == TableColumnContract.ColumnType.ENUM) {
 
-                    if(!(colContract instanceof TableColumnComboContract<? extends ComboBoxSelectable>)){
+                    if(!(colContract instanceof TableColumnComboContract<? extends ComboBoxSelectable, T>)){
                         Logs.error("The Column contract does not implements TableColumnComboContract. Meaning: among what values should the column be chosen?");
                         continue;
                     }
@@ -232,7 +251,7 @@ public abstract class TableBrowserController<T> {
                     TableColumn<T, ComboBoxSelectable> col = new TableColumn<>(colContract.getLabel());
                     col.setCellFactory((TableColumn<T, ComboBoxSelectable> param) ->
                             new ComboBoxEditingCell(
-                                    ((TableColumnComboContract<? extends ComboBoxSelectable>) colContract).getValues()
+                                    ((TableColumnComboContract<? extends ComboBoxSelectable, T>) colContract).getValues()
                             )
                     );
 
@@ -273,6 +292,11 @@ public abstract class TableBrowserController<T> {
 
                 if(newValue instanceof String && oldValue instanceof String){
                     if(((String) newValue).isEmpty() && ((String) oldValue).isEmpty()) return;
+                }
+
+                if(newValue instanceof ComboBoxSelectable){
+                    newValue = ((ComboBoxSelectable) newValue).getSqlValue();
+                    if(newValue == null) return;
                 }
 
                 T o = event.getRowValue();

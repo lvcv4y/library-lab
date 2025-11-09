@@ -29,4 +29,9 @@ public enum AdminPermissions implements Identifiable<Integer>, ComboBoxSelectabl
     public String getLabel() {
         return this.toString();
     }
+
+    @Override
+    public Object getSqlValue() {
+        return this.id;
+    }
 }
