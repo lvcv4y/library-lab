@@ -1,6 +1,5 @@
-package fr.centralesupelec.biblio;
+package fr.centralesupelec.biblio.controllers;
 
-import fr.centralesupelec.biblio.sql_dataclasses.BlacklistSanction;
 import fr.centralesupelec.biblio.sql_dataclasses.User;
 import fr.centralesupelec.biblio.utils.DatabaseAPI;
 import fr.centralesupelec.biblio.utils.Popup;

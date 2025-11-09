@@ -1,4 +1,4 @@
-package fr.centralesupelec.biblio;
+package fr.centralesupelec.biblio.controllers;
 
 import fr.centralesupelec.biblio.sql_dataclasses.BorrowRequest;
 import fr.centralesupelec.biblio.sql_dataclasses.PhysicalBook;
@@ -97,8 +97,6 @@ public class AdminBorrowRequestTileController {
             endDatePicker.setValue(newValue.plusDays(request.user().borrowGroup().maxDuration()));
             updateAvailablePhysicalBook();
         });
-
-        // TODO Fill combobox
 
         cancelButton.setOnAction(e ->
             db.updateSingleColumn(request, DatabaseTables.BORROW_REQUEST.STATUS, BorrowRequest.StatusValues.REFUSED.toString())

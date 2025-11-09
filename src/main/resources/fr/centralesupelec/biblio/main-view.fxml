@@ -18,21 +18,16 @@
    <children>
       <MenuBar>
         <menus>
-          <Menu mnemonicParsing="false" text="File" fx:id="fileMenu">
+          <Menu mnemonicParsing="false" text="App." fx:id="fileMenu">
             <items>
-              <MenuItem mnemonicParsing="false" onAction="#onClose" text="Close" />
+              <MenuItem mnemonicParsing="false" onAction="#onClose" text="Fermer" />
             </items>
           </Menu>
-          <Menu mnemonicParsing="false" text="Edit">
-            <items>
-              <MenuItem mnemonicParsing="false" text="Delete" />
-            </items>
-          </Menu>
-          <Menu mnemonicParsing="false" text="Help">
+          <!-- <Menu mnemonicParsing="false" text="Help">
             <items>
               <MenuItem mnemonicParsing="false" text="About" />
             </items>
-          </Menu>
+          </Menu> -->
         </menus>
       </MenuBar>
       <SplitPane dividerPositions="0.25" prefHeight="160.0" prefWidth="200.0" VBox.vgrow="ALWAYS">

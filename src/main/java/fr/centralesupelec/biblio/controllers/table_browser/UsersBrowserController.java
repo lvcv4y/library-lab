@@ -1,6 +1,6 @@
 package fr.centralesupelec.biblio.controllers.table_browser;
 
-import fr.centralesupelec.biblio.AdminSanctionConfirmController;
+import fr.centralesupelec.biblio.controllers.AdminSanctionConfirmController;
 import fr.centralesupelec.biblio.LibraryApplication;
 import fr.centralesupelec.biblio.controllers.homes.HomeController;
 import fr.centralesupelec.biblio.controllers.table_browser.abstractions.*;

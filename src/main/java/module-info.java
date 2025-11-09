@@ -18,4 +18,6 @@ module fr.centralesupelec.biblio {
     exports fr.centralesupelec.biblio.sql_tables;
     exports fr.centralesupelec.biblio.utils;
     opens fr.centralesupelec.biblio.utils to javafx.fxml;
+    exports fr.centralesupelec.biblio.controllers;
+    opens fr.centralesupelec.biblio.controllers to javafx.fxml;
 }

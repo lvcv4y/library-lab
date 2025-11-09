@@ -1,5 +1,6 @@
-package fr.centralesupelec.biblio;
+package fr.centralesupelec.biblio.controllers;
 
+import fr.centralesupelec.biblio.LibraryApplication;
 import fr.centralesupelec.biblio.sql_dataclasses.BorrowRequest;
 import fr.centralesupelec.biblio.utils.DatabaseAPI;
 import fr.centralesupelec.biblio.utils.Popup;
