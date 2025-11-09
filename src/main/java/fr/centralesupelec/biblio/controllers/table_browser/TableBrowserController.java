@@ -3,6 +3,7 @@ package fr.centralesupelec.biblio.controllers.table_browser;
 import fr.centralesupelec.biblio.sql_dataclasses.Identifiable;
 import fr.centralesupelec.biblio.sql_tables.SqlTable;
 import fr.centralesupelec.biblio.utils.DatabaseAPI;
+import fr.centralesupelec.biblio.utils.Logs;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
@@ -132,7 +133,11 @@ public abstract class TableBrowserController<T> {
                     col.setCellFactory(TextFieldTableCell.forTableColumn());
                     col.setCellValueFactory(
                             p ->
-                                    new SimpleStringProperty(colContract.getLinkedProperty(p.getValue()).toString())
+                                    new SimpleStringProperty(
+                                            colContract.getLinkedProperty(p.getValue()) == null
+                                                    ? ""
+                                                    : colContract.getLinkedProperty(p.getValue()).toString()
+                                    )
                     );
 
                     genCol = col;
@@ -149,17 +154,19 @@ public abstract class TableBrowserController<T> {
 
             genCol.setOnEditCommit(event -> {
                 Object newValue = event.getNewValue();
+                Object oldValue = event.getOldValue();
                 if(newValue == null) return;
+
+                if(newValue instanceof String && oldValue instanceof String){
+                    if(((String) newValue).isEmpty() && ((String) oldValue).isEmpty()) return;
+                }
 
                 T o = event.getRowValue();
                 TableColumnContract<T> column = getColumns()[event.getTablePosition().getColumn()];
 
                 if(!(o instanceof Identifiable<?>)) return;
+                Logs.info("Updating Row \"" + o + "\" with value \"" + newValue + "\" for column " + column.getColumnName());
                 db.updateSingleColumn((Identifiable<?>) o, column.getColumnName(), newValue);
-
-                System.out.println("New String:" + newValue);
-                System.out.println("Row: " + o);
-                System.out.println("column: " + column);
             });
 
             tableView.getColumns().add(genCol);
