@@ -306,6 +306,22 @@ public class DatabaseAPI {
             return null;
         }
     }
+
+    public List<BorrowRequest> getPendingBorrowRequests(){
+        try {
+            return fetchEntries(
+                    BorrowRequest.class,
+                    String.format(
+                            "SELECT * FROM %s WHERE %s = ?",
+                            DatabaseTables.BORROW_REQUEST.getTableName(), DatabaseTables.BORROW_REQUEST.STATUS
+                    ),
+                    new SetVariable[]{SetVariable.get(BorrowRequest.StatusValues.PENDING.toString())}
+            );
+        } catch (SQLException e){
+            Logs.error(e);
+            return null;
+        }
+    }
     
     public List<Contributor> getContributorsOfEdition(String isbn) {
         try {

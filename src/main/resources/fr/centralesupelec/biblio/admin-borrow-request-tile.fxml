@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<HBox alignment="CENTER_LEFT" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity"
+      minWidth="-Infinity" prefHeight="150.0" spacing="30.0" xmlns="http://javafx.com/javafx/17"
+      xmlns:fx="http://javafx.com/fxml/1">
+    <children>
+        <ImageView fx:id="imageView" fitHeight="100.0" fitWidth="100.0" pickOnBounds="true" preserveRatio="true">
+            <image>
+                <Image url="@../../../placeholder.jpg" />
+            </image>
+        </ImageView>
+        <VBox alignment="CENTER_LEFT" spacing="5.0" HBox.hgrow="ALWAYS">
+            <children>
+                <Label fx:id="titleLabel" text="TITRE">
+                    <font>
+                        <Font size="24.0" />
+                    </font>
+                </Label>
+                <Label fx:id="authorLabel" text="PIERRE paul, JACQUES jean">
+                    <font>
+                        <Font size="16.0" />
+                    </font>
+                </Label>
+                <Label fx:id="isbnLabel" text="ISBN 972XXXXXXXXX">
+                    <font>
+                        <Font size="16.0" />
+                    </font>
+                </Label>
+            <Label text="Demandé par Jacques" fx:id="askerLabel" />
+            </children>
+        </VBox>
+      <VBox alignment="CENTER_RIGHT" spacing="5.0">
+         <children>
+            <HBox alignment="CENTER_RIGHT" spacing="4.0">
+               <children>
+                  <Label text="Début" />
+                  <DatePicker maxWidth="100.0" fx:id="startDatePicker" />
+               </children>
+               <padding>
+                  <Insets bottom="2.0" left="2.0" right="2.0" top="2.0" />
+               </padding>
+            </HBox>
+            <HBox alignment="CENTER_RIGHT" spacing="4.0">
+               <children>
+                  <Label text="Fin" />
+                  <DatePicker maxWidth="100.0" fx:id="endDatePicker" />
+               </children>
+               <padding>
+                  <Insets bottom="2.0" left="2.0" right="2.0" top="2.0" />
+               </padding>
+            </HBox>
+            <HBox alignment="CENTER_RIGHT" spacing="4.0">
+               <children>
+                  <Label text="Id. physique" />
+                  <ComboBox maxWidth="150.0" fx:id="PhysicalBookPicker" />
+               </children>
+               <padding>
+                  <Insets bottom="2.0" left="2.0" right="2.0" top="2.0" />
+               </padding>
+            </HBox>
+         </children>
+      </VBox>
+        <VBox fx:id="buttonVbox" alignment="CENTER" spacing="20.0">
+            <children>
+                <Button fx:id="acceptButton" mnemonicParsing="false" text="Accepter" />
+            <Button fx:id="cancelButton" mnemonicParsing="false" text="Refuser" />
+            </children>
+        </VBox>
+    </children>
+    <padding>
+        <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+    </padding>
+</HBox>

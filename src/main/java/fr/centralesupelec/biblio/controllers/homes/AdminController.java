@@ -27,6 +27,7 @@ public class AdminController extends HomeController {
         BORROW_GROUPS("Groupes d'emprunts", true, BorrowGroupBrowserController.class, "basic-table-view.fxml"),
         BORROW_HISTORY("Historique des emprunts", true, BorrowHistoryBrowserController.class, "basic-table-view.fxml"),
         USERS("Utilisateurs", true, UsersBrowserController.class, "basic-table-view.fxml"),
+        BORROW_REQUEST_MANAGEMENT("Demande d'emprunts", false, null, "admin-borrow-request-management.fxml"),
         ;
 
         private final String visibleName;
