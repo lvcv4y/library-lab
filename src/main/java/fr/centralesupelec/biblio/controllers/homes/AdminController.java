@@ -1,9 +1,6 @@
 package fr.centralesupelec.biblio.controllers.homes;
 
-import fr.centralesupelec.biblio.controllers.table_browser.BorrowGroupBrowserController;
-import fr.centralesupelec.biblio.controllers.table_browser.BorrowHistoryBrowserController;
-import fr.centralesupelec.biblio.controllers.table_browser.SanctionBrowserController;
-import fr.centralesupelec.biblio.controllers.table_browser.StockBrowserController;
+import fr.centralesupelec.biblio.controllers.table_browser.*;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -28,7 +25,9 @@ public class AdminController extends HomeController {
         SANCTIONS("Sanctions", true, SanctionBrowserController.class, "basic-table-view.fxml"),
         STOCK("Gestion des livres", true, StockBrowserController.class, "basic-table-view.fxml"),
         BORROW_GROUPS("Groupes d'emprunts", true, BorrowGroupBrowserController.class, "basic-table-view.fxml"),
-        BORROW_HISTORY("Historique des emprunts", true, BorrowHistoryBrowserController.class, "basic-table-view.fxml");
+        BORROW_HISTORY("Historique des emprunts", true, BorrowHistoryBrowserController.class, "basic-table-view.fxml"),
+        USERS("Utilisateurs", true, UsersBrowserController.class, "basic-table-view.fxml"),
+        ;
 
         private final String visibleName;
         private final boolean multipleTabs;
