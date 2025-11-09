@@ -1,5 +1,6 @@
 package fr.centralesupelec.biblio.controllers.table_browser;
 
+import fr.centralesupelec.biblio.controllers.homes.HomeController;
 import fr.centralesupelec.biblio.controllers.table_browser.abstractions.SimpleColumnContract;
 import fr.centralesupelec.biblio.controllers.table_browser.abstractions.TableBrowserController;
 import fr.centralesupelec.biblio.controllers.table_browser.abstractions.TableColumnContract;
@@ -31,6 +32,8 @@ public class BorrowGroupBrowserController extends TableBrowserController<BorrowG
             )
     };
 
+    public  BorrowGroupBrowserController(HomeController ignored) {}
+
     @Override
     public TableColumnContract<BorrowGroup>[] getColumns() {
         return columns;
@@ -38,6 +41,6 @@ public class BorrowGroupBrowserController extends TableBrowserController<BorrowG
 
     @Override
     public SqlTable linkedSqlTable() {
-        return null;
+        return DatabaseTables.BORROW_GROUP;
     }
 }
