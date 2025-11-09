@@ -93,7 +93,7 @@ public class MainController extends HomeController {
                     FXMLLoader fxmlLoader = new FXMLLoader(LibraryApplication.class.getResource("admin-main-view.fxml"));
                     Parent root1 = fxmlLoader.load();
                     Stage stage = new Stage();
-                    stage.initModality(Modality.APPLICATION_MODAL);
+                    stage.initModality(Modality.NONE);
                     stage.initStyle(StageStyle.UNDECORATED); // TODO Maybe change it when styling the app?
                     stage.setTitle("MyBiblio - Admin");
                     stage.setScene(new Scene(root1));
