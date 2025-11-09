@@ -1,6 +1,9 @@
 package fr.centralesupelec.biblio.controllers.table_browser;
 
 import fr.centralesupelec.biblio.controllers.homes.HomeController;
+import fr.centralesupelec.biblio.controllers.table_browser.abstractions.SimpleColumnContract;
+import fr.centralesupelec.biblio.controllers.table_browser.abstractions.TableBrowserController;
+import fr.centralesupelec.biblio.controllers.table_browser.abstractions.TableColumnContract;
 import fr.centralesupelec.biblio.sql_dataclasses.BlacklistSanction;
 import fr.centralesupelec.biblio.sql_tables.DatabaseTables;
 import fr.centralesupelec.biblio.sql_tables.SqlTable;

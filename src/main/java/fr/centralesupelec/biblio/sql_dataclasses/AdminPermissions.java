@@ -1,6 +1,6 @@
 package fr.centralesupelec.biblio.sql_dataclasses;
 
-import fr.centralesupelec.biblio.controllers.table_browser.ComboBoxSelectable;
+import fr.centralesupelec.biblio.controllers.table_browser.abstractions.ComboBoxSelectable;
 
 public enum AdminPermissions implements Identifiable<Integer>, ComboBoxSelectable {
     SUPER_ADMIN(1), MODERATOR(2);

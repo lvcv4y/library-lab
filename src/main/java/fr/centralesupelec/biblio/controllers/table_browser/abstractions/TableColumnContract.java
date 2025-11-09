@@ -1,4 +1,4 @@
-package fr.centralesupelec.biblio.controllers.table_browser;
+package fr.centralesupelec.biblio.controllers.table_browser.abstractions;
 
 import fr.centralesupelec.biblio.utils.DatabaseAPI;
 
