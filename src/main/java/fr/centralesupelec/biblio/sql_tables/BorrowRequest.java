@@ -2,7 +2,7 @@ package fr.centralesupelec.biblio.sql_tables;
 
 import java.util.List;
 
-public class BorrowRequest extends SqlTable implements PrimaryKeyIdentifiedTable {
+public class BorrowRequest extends SqlTable implements PrimaryKeyIdentifiedTable, UserForeignKeyContract {
     public final String ID;
     public final String SENT_DATE;
     public final String STATUS;
@@ -30,5 +30,10 @@ public class BorrowRequest extends SqlTable implements PrimaryKeyIdentifiedTable
     @Override
     public String getPrimaryKeyColumn() {
         return ID;
+    }
+
+    @Override
+    public String getUserForeignKeyColumn() {
+        return USER;
     }
 }

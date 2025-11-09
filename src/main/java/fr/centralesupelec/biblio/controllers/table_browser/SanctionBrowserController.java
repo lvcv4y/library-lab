@@ -5,16 +5,20 @@ import fr.centralesupelec.biblio.sql_dataclasses.BlacklistSanction;
 import fr.centralesupelec.biblio.sql_tables.DatabaseTables;
 import fr.centralesupelec.biblio.sql_tables.SqlTable;
 
+import java.util.List;
 import java.util.function.Function;
 
 public class SanctionBrowserController extends TableBrowserController<BlacklistSanction> {
 
     private enum Columns implements TableColumnContract<BlacklistSanction> {
 
-        USER(null, s -> s.user().email(), "Utilisateur", ColumnType.TEXT, true),
-        DESCRIPTION(DatabaseTables.BLACKLIST_SANCTION.DESCRIPTION, BlacklistSanction::description, "Description", ColumnType.TEXT, true),
-        START(DatabaseTables.BLACKLIST_SANCTION.START, BlacklistSanction::start, "Début de la sanction", ColumnType.DATE, false),
-        END(DatabaseTables.BLACKLIST_SANCTION.END, BlacklistSanction::end, "Fin de la sanction", ColumnType.DATE, false),
+        USER(
+                null, s -> s.user().email(), "Utilisateur", ColumnType.TEXT, true,
+                s -> db.searchByUser(BlacklistSanction.class, s)
+        ),
+        DESCRIPTION(DatabaseTables.BLACKLIST_SANCTION.DESCRIPTION, BlacklistSanction::description, "Description", ColumnType.TEXT, true, null),
+        START(DatabaseTables.BLACKLIST_SANCTION.START, BlacklistSanction::start, "Début de la sanction", ColumnType.DATE, false, null),
+        END(DatabaseTables.BLACKLIST_SANCTION.END, BlacklistSanction::end, "Fin de la sanction", ColumnType.DATE, false, null),
         ;
 
         private final String columnName;
@@ -22,13 +26,16 @@ public class SanctionBrowserController extends TableBrowserController<BlacklistS
         private final String label;
         private final ColumnType type;
         private final boolean isSearchable;
+        private final Function<String, List<BlacklistSanction>> search;
 
-        Columns(String columnName, Function<BlacklistSanction, ?> propertyFetcher, String label, ColumnType type, boolean searchable) {
+        Columns(String columnName, Function<BlacklistSanction, ?> propertyFetcher,
+                String label, ColumnType type, boolean searchable, Function<String, List<BlacklistSanction>> search) {
             this.columnName = columnName;
             this.propertyFetcher = propertyFetcher;
             this.label = label;
             this.type = type;
             this.isSearchable = searchable;
+            this.search = search;
         }
 
         @Override
@@ -54,6 +61,14 @@ public class SanctionBrowserController extends TableBrowserController<BlacklistS
         @Override
         public boolean isSearchable() {
             return isSearchable;
+        }
+
+        @Override
+        public List<BlacklistSanction> search(Class<BlacklistSanction> clazz, String searchString) {
+            if(search == null)
+                return TableColumnContract.super.search(clazz, searchString);
+
+            return search.apply(searchString);
         }
     }
 

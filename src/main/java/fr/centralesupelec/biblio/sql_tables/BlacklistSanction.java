@@ -2,7 +2,7 @@ package fr.centralesupelec.biblio.sql_tables;
 
 import java.util.List;
 
-public class BlacklistSanction extends SqlTable implements PrimaryKeyIdentifiedTable {
+public class BlacklistSanction extends SqlTable implements PrimaryKeyIdentifiedTable, UserForeignKeyContract {
     public final String ID;
     public final String START;
     public final String END;
@@ -30,5 +30,10 @@ public class BlacklistSanction extends SqlTable implements PrimaryKeyIdentifiedT
     @Override
     public String getPrimaryKeyColumn() {
         return ID;
+    }
+
+    @Override
+    public String getUserForeignKeyColumn() {
+        return USER;
     }
 }

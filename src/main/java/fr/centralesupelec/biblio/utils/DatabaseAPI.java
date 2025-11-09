@@ -4,6 +4,7 @@ import fr.centralesupelec.biblio.sql_dataclasses.*;
 import fr.centralesupelec.biblio.sql_tables.DatabaseTables;
 import fr.centralesupelec.biblio.sql_tables.PrimaryKeyIdentifiedTable;
 import fr.centralesupelec.biblio.sql_tables.SqlTable;
+import fr.centralesupelec.biblio.sql_tables.UserForeignKeyContract;
 
 import java.sql.*;
 import java.sql.Date;
@@ -305,28 +306,6 @@ public class DatabaseAPI {
             return null;
         }
     }
-
-    public <T> List<T> searchByColumn(Class<T> clazz, String column, String value) {
-        try {
-            SqlTable table = DatabaseTables.fromLinkedClass(clazz);
-
-            if(!table.isValidColumn(column)){
-                Logs.error(String.format("Column %s is not valid", column));
-                return null;
-            }
-
-            return fetchEntries(
-                    clazz,
-                    String.format("SELECT * FROM %s WHERE %s LIKE ?", table.getTableName(), column),
-                    new SetVariable[]{
-                            SetVariable.get(formatForLikeRequest(value))
-                    }
-            );
-        } catch (SQLException e){
-            Logs.error(e);
-            return null;
-        }
-    }
     
     public List<Contributor> getContributorsOfEdition(String isbn) {
         try {
@@ -410,7 +389,8 @@ public class DatabaseAPI {
 
         return null;
     }
-    
+
+    /* Search methods */
     private String formatForLikeRequest(String s){
         return "%" + s
                 .replace("!", "!!")
@@ -419,6 +399,50 @@ public class DatabaseAPI {
                 .replace("[", "![") + "%";
     }
 
+    public <T> List<T> searchByColumn(Class<T> clazz, String column, String value) {
+        try {
+            SqlTable table = DatabaseTables.fromLinkedClass(clazz);
+
+            if(!table.isValidColumn(column)){
+                Logs.error(String.format("Column %s is not valid", column));
+                return null;
+            }
+
+            return fetchEntries(
+                    clazz,
+                    String.format("SELECT * FROM %s WHERE %s LIKE ?", table.getTableName(), column),
+                    new SetVariable[]{
+                            SetVariable.get(formatForLikeRequest(value))
+                    }
+            );
+        } catch (SQLException e){
+            Logs.error(e);
+            return null;
+        }
+    }
+
+    public <T> List<T> searchByUser(Class<T> clazz, String email) {
+        SqlTable table = DatabaseTables.fromLinkedClass(clazz);
+
+        if(!(table instanceof UserForeignKeyContract))
+            throw new IllegalArgumentException("Table " + table + " has no foreign key to user table.");
+
+        try {
+            return fetchEntries(
+                    clazz,
+                    String.format(
+                            "SELECT * FROM %s JOIN %s ON %s = %s WHERE %s LIKE ?",
+                            table.getTableName(), DatabaseTables.USERS.getTableName(),
+                            ((UserForeignKeyContract) table).getUserForeignKeyColumn(), DatabaseTables.USERS.ID,
+                            DatabaseTables.USERS.EMAIL
+                    ),
+                    new SetVariable[]{SetVariable.get(formatForLikeRequest(email))}
+            );
+        } catch (SQLException e){
+            Logs.error(e);
+            return null;
+        }
+    }
 
     public List<Edition> searchByTitle(String title) {
         if(title == null) return new  ArrayList<>();
