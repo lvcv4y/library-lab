@@ -12,10 +12,7 @@ public class SanctionBrowserController extends TableBrowserController<BlacklistS
 
     private enum Columns implements TableColumnContract<BlacklistSanction> {
 
-        USER(
-                null, s -> s.user().email(), "Utilisateur", ColumnType.TEXT, true,
-                s -> db.searchByUser(BlacklistSanction.class, s)
-        ),
+        USER(null, s -> s.user().email(), "Utilisateur", ColumnType.TEXT, true, s -> db.searchByUser(BlacklistSanction.class, s)),
         DESCRIPTION(DatabaseTables.BLACKLIST_SANCTION.DESCRIPTION, BlacklistSanction::description, "Description", ColumnType.TEXT, true, null),
         START(DatabaseTables.BLACKLIST_SANCTION.START, BlacklistSanction::start, "Début de la sanction", ColumnType.DATE, false, null),
         END(DatabaseTables.BLACKLIST_SANCTION.END, BlacklistSanction::end, "Fin de la sanction", ColumnType.DATE, false, null),
@@ -72,11 +69,18 @@ public class SanctionBrowserController extends TableBrowserController<BlacklistS
         }
     }
 
+    private static final TableColumnContract<BlacklistSanction>[] columns = new TableColumnContract[]{
+            new SimpleColumnContract<>(null, "Utilisateur", s -> s.user().email(), TableColumnContract.ColumnType.TEXT, true, s -> db.searchByUser(BlacklistSanction.class, s)),
+            new SimpleColumnContract<>(DatabaseTables.BLACKLIST_SANCTION.DESCRIPTION, "Description", BlacklistSanction::description),
+            new SimpleColumnContract<>(DatabaseTables.BLACKLIST_SANCTION.START, "Début de la sanction", BlacklistSanction::start, TableColumnContract.ColumnType.DATE),
+            new SimpleColumnContract<>(DatabaseTables.BLACKLIST_SANCTION.END, "Fin de la sanction", BlacklistSanction::end, TableColumnContract.ColumnType.DATE),
+    };
+
     public SanctionBrowserController(HomeController homeController) {}
 
     @Override
     public TableColumnContract<BlacklistSanction>[] getColumns() {
-        return Columns.values();
+        return columns;
     }
 
     @Override
