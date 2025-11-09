@@ -1,14 +1,26 @@
 package fr.centralesupelec.biblio.controllers.homes;
 
+import fr.centralesupelec.biblio.LibraryApplication;
 import fr.centralesupelec.biblio.controllers.searchers.SearchEditionController;
+import fr.centralesupelec.biblio.sql_dataclasses.AdminPermissions;
+import fr.centralesupelec.biblio.sql_dataclasses.User;
+import fr.centralesupelec.biblio.utils.LocalCache;
+import fr.centralesupelec.biblio.utils.Popup;
+import javafx.application.Platform;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
-import javafx.scene.control.ListView;
-import javafx.scene.control.Tab;
-import javafx.scene.control.TabPane;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.control.*;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
+import javafx.stage.StageStyle;
+
+import java.io.IOException;
 
 public class MainController extends HomeController {
     @FXML
@@ -16,6 +28,9 @@ public class MainController extends HomeController {
 
     @FXML
     private TabPane tabPane;
+
+    @FXML
+    private Menu fileMenu;
 
     // Represents the tabs that are openable through the left ListView menu
     private enum OpenableTabs implements TabContract {
@@ -59,6 +74,34 @@ public class MainController extends HomeController {
         }
     }
 
+    @Override
+    @FXML
+    protected void initialize(){
+        super.initialize();
+        // Add admin interface button if admin.
+        User currentUser = LocalCache.currentUser;
+
+        if(currentUser.permissions() == AdminPermissions.SUPER_ADMIN){
+            MenuItem item = new MenuItem("Menu administrateur");
+            item.setOnAction(e -> {
+                try {
+                    FXMLLoader fxmlLoader = new FXMLLoader(LibraryApplication.class.getResource("admin-main-view.fxml"));
+                    Parent root1 = fxmlLoader.load();
+                    Stage stage = new Stage();
+                    stage.initModality(Modality.APPLICATION_MODAL);
+                    stage.initStyle(StageStyle.UNDECORATED); // TODO Maybe change it when styling the app?
+                    stage.setTitle("MyBiblio - Admin");
+                    stage.setScene(new Scene(root1));
+                    stage.show();
+                } catch(IOException ex){
+                    Popup.error(ex.getMessage());
+                }
+            });
+
+            fileMenu.getItems().add(item);
+        }
+    }
+
     @FXML
     public void onListClicked(MouseEvent mouseEvent) {
 
@@ -83,5 +126,10 @@ public class MainController extends HomeController {
         Tab newTab = new Tab(tab.getVisibleName(), tabContent);
         tabPane.getTabs().add(newTab);
         tabPane.getSelectionModel().select(newTab);
+    }
+
+    @FXML
+    private void onClose(){
+        Platform.exit();
     }
 }

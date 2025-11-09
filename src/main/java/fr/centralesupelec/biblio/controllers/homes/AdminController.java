@@ -1,5 +1,9 @@
 package fr.centralesupelec.biblio.controllers.homes;
 
+import fr.centralesupelec.biblio.controllers.table_browser.BorrowGroupBrowserController;
+import fr.centralesupelec.biblio.controllers.table_browser.BorrowHistoryBrowserController;
+import fr.centralesupelec.biblio.controllers.table_browser.SanctionBrowserController;
+import fr.centralesupelec.biblio.controllers.table_browser.StockBrowserController;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -9,7 +13,7 @@ import javafx.scene.control.TabPane;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 
-/*
+/**
  * This is widely inspired by the main page (I'm a very bad UX/UI designer).
  * I could've created a TabHomeController, still abstract but with things related to
  * adding newTab's already implemented.
@@ -20,8 +24,11 @@ import javafx.scene.input.MouseEvent;
 public class AdminController extends HomeController {
 
     private enum AdminTabs implements TabContract {
-
-        ;
+        BORROW_REQUESTS("Demandes de réservations", true, null, null),
+        SANCTIONS("Sanctions", true, SanctionBrowserController.class, "basic-table-view.fxml"),
+        STOCK("Gestion des livres", true, StockBrowserController.class, "basic-table-view.fxml"),
+        BORROW_GROUPS("Groupes d'emprunts", true, BorrowGroupBrowserController.class, "basic-table-view.fxml"),
+        BORROW_HISTORY("Historique des emprunts", true, BorrowHistoryBrowserController.class, "basic-table-view.fxml");
 
         private final String visibleName;
         private final boolean multipleTabs;
