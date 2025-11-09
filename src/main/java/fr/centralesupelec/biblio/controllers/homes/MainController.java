@@ -32,6 +32,9 @@ public class MainController extends HomeController {
     @FXML
     private Menu fileMenu;
 
+    @FXML
+    private Label welcomeText;
+
     // Represents the tabs that are openable through the left ListView menu
     private enum OpenableTabs implements TabContract {
         // controllerClass passed will be instantiated with the current MainController instance as a constructor argument.
@@ -78,9 +81,11 @@ public class MainController extends HomeController {
     @FXML
     protected void initialize(){
         super.initialize();
-        // Add admin interface button if admin.
         User currentUser = LocalCache.currentUser;
 
+        welcomeText.setText(String.format(welcomeText.getText(), currentUser.firstName()));
+
+        // Add admin interface button if admin.
         if(currentUser.permissions() == AdminPermissions.SUPER_ADMIN){
             MenuItem item = new MenuItem("Menu administrateur");
             item.setOnAction(e -> {

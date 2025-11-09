@@ -1,27 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ListView?>
 <?import javafx.scene.control.SplitPane?>
 <?import javafx.scene.control.Tab?>
 <?import javafx.scene.control.TabPane?>
-<?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.control.Label?>
 
-<VBox prefHeight="300.0" prefWidth="400.0" xmlns="http://javafx.com/javafx/17"
-      xmlns:fx="http://javafx.com/fxml/1" fx:controller="fr.centralesupelec.biblio.controllers.homes.AdminController">
+<VBox prefHeight="300.0" prefWidth="400.0" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="fr.centralesupelec.biblio.controllers.homes.AdminController">
    <children>
       <SplitPane dividerPositions="0.25" prefHeight="160.0" prefWidth="200.0" VBox.vgrow="ALWAYS">
         <items>
-            <ListView prefHeight="200.0" prefWidth="200.0" fx:id="tabMenu" onMouseClicked="#onListClicked" />
-            <TabPane prefHeight="200.0" prefWidth="200.0" fx:id="tabPane" tabClosingPolicy="SELECTED_TAB">
+            <ListView fx:id="tabMenu" onMouseClicked="#onListClicked" prefHeight="200.0" prefWidth="200.0" />
+            <TabPane fx:id="tabPane" prefHeight="200.0" prefWidth="200.0" tabClosingPolicy="SELECTED_TAB">
               <tabs>
-                <Tab text="Hello, World">
+                <Tab text="Bienvenue">
                   <content>
-                      <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0">
-                          <Label text="Hello you, I'm a placeholder! I hope you're not, that'd be pretty sad tbh." />
-                      </AnchorPane>
+                        <VBox alignment="CENTER">
+                           <children>
+                              <Label text="Bienvenue sur l'interface administrateur !" />
+                           </children>
+                        </VBox>
                   </content>
                 </Tab>
               </tabs>

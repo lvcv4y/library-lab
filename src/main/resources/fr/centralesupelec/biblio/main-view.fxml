@@ -40,13 +40,15 @@
             <ListView prefHeight="200.0" prefWidth="200.0" fx:id="tabMenu" onMouseClicked="#onListClicked" />
             <TabPane prefHeight="200.0" prefWidth="200.0" fx:id="tabPane" tabClosingPolicy="SELECTED_TAB">
               <tabs>
-                <Tab text="Hello, World">
-                  <content>
-                      <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0">
-                          <Label text="Hello you, I'm a placeholder! I hope you're not, that'd be pretty sad tbh." />
-                      </AnchorPane>
-                  </content>
-                </Tab>
+                  <Tab text="Bienvenue">
+                      <content>
+                          <VBox alignment="CENTER">
+                              <children>
+                                  <Label text="Bienvenue %s ! Qu'est ce qu'on lit aujourd'hui ?" fx:id="welcomeText" />
+                              </children>
+                          </VBox>
+                      </content>
+                  </Tab>
               </tabs>
             </TabPane>
         </items>
