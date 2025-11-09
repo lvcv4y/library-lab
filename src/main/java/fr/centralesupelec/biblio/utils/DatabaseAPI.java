@@ -792,6 +792,23 @@ public class DatabaseAPI {
         );
     }
 
+    public void addSanction(Date start, Date end, String description, int userId){
+        insertOrUpdateRow(
+                String.format(
+                        "INSERT INTO %s (%s, %s, %s, %s) VALUES (?, ?, ?, ?)",
+                        DatabaseTables.BLACKLIST_SANCTION.getTableName(),
+                        DatabaseTables.BLACKLIST_SANCTION.START, DatabaseTables.BLACKLIST_SANCTION.END,
+                        DatabaseTables.BLACKLIST_SANCTION.DESCRIPTION, DatabaseTables.BLACKLIST_SANCTION.USER
+                ),
+                List.of(
+                        SetVariable.get(start),
+                        SetVariable.get(end),
+                        SetVariable.get(description),
+                        SetVariable.get(userId)
+                )
+        );
+    }
+
     /* UPDATES */
     public <T> void updateSingleColumn(Identifiable<?> identifiable, String column, T newValue){
         SetVariable<?> setVar = SetVariable.getUnknown(newValue);
