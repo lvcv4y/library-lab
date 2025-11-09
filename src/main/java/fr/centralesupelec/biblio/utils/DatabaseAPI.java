@@ -594,29 +594,32 @@ public class DatabaseAPI {
         }
     }
 
-    public boolean isEditionAvailableUntil(String isbn, Date end) {
-        try (
-                // select * from borrow_history inner join stock on stock.id = stock_id
-                // inner join edition on edition.isbn = stock.isbn;
-                PreparedStatement stmt = prepareStatement(
-                        String.format(
+    /* This method is quite unoptimised, but i'm not sure i can make it any better */
+    public List<PhysicalBook> getPhysicalBooksAvailableBetween(String isbn, Date start, Date end) {
+        try {
+            List<PhysicalBook> unavailable = fetchEntries(
+                    PhysicalBook.class,
+                    String.format(
                             "SELECT * FROM %s INNER JOIN %s ON %s = %s" +
-                                " INNER JOIN %s ON %s = %s WHERE %s = ? AND %s = TRUE AND %s < ?",
-                            DatabaseTables.BORROW_HISTORY.getTableName(), DatabaseTables.STOCK.getTableName(),
+                                    " INNER JOIN %s ON %s = %s WHERE %s = ? AND %s = FALSE AND (%s < ? OR ? < %s)",
+                            DatabaseTables.STOCK.getTableName(), DatabaseTables.BORROW_HISTORY.getTableName(),
                             DatabaseTables.STOCK.ID, DatabaseTables.BORROW_HISTORY.STOCK_ID,
                             DatabaseTables.EDITIONS.getTableName(), DatabaseTables.EDITIONS.ISBN, DatabaseTables.STOCK.ISBN,
-                            DatabaseTables.EDITIONS.ISBN, DatabaseTables.BORROW_HISTORY.RETRIEVED, DatabaseTables.BORROW_HISTORY.START
-                        )
-                )
-        ){
-            stmt.setString(1, isbn);
-            stmt.setDate(2, end);
-            ResultSet rs = stmt.executeQuery();
-            return rs.next();
+                            DatabaseTables.EDITIONS.ISBN, DatabaseTables.BORROW_HISTORY.RETRIEVED,
+                            DatabaseTables.BORROW_HISTORY.START, DatabaseTables.BORROW_HISTORY.DUE_TO
+                    ),
+                    new SetVariable[]{
+                            SetVariable.get(isbn),
+                            SetVariable.get(start),
+                            SetVariable.get(end)
+                    }
+            );
+
+            return getRows(PhysicalBook.class).stream().filter(p -> !unavailable.contains(p)).toList();
 
         } catch (SQLException e) {
             Logs.error(e);
-            return false;
+            return null;
         }
     }
 
@@ -768,6 +771,23 @@ public class DatabaseAPI {
                         SetVariable.get(BorrowRequest.StatusValues.PENDING.toString()),
                         SetVariable.get(userId),
                         SetVariable.get(isbn)
+                )
+        );
+    }
+
+    public void acceptBorrowRequest(Date start, Date dueTo, int stockId, int userId){
+        insertOrUpdateRow(
+                String.format(
+                        "INSERT INTO %s (%s, %s, %s, %s, %s) VALUES (?, ?, FALSE, ?, ?)",
+                        DatabaseTables.BORROW_HISTORY.getTableName(), DatabaseTables.BORROW_HISTORY.START,
+                        DatabaseTables.BORROW_HISTORY.DUE_TO, DatabaseTables.BORROW_HISTORY.RETRIEVED,
+                        DatabaseTables.BORROW_HISTORY.STOCK_ID, DatabaseTables.BORROW_HISTORY.USER
+                ),
+                List.of(
+                        SetVariable.get(start),
+                        SetVariable.get(dueTo),
+                        SetVariable.get(stockId),
+                        SetVariable.get(userId)
                 )
         );
     }

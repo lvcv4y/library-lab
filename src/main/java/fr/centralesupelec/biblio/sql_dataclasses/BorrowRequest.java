@@ -11,7 +11,7 @@ public record BorrowRequest(
 ) implements Identifiable<Integer> {
 
     public enum StatusValues {
-        RETRIEVED("approved"),
+        APPROVED("approved"),
         PENDING("pending"),
         CANCELLED("cancelled"),
         REFUSED("refused");

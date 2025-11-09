@@ -63,7 +63,7 @@
             <HBox alignment="CENTER_RIGHT" spacing="4.0">
                <children>
                   <Label text="Id. physique" />
-                  <ComboBox maxWidth="150.0" fx:id="PhysicalBookPicker" />
+                  <ComboBox maxWidth="150.0" fx:id="physicalBookPicker" />
                </children>
                <padding>
                   <Insets bottom="2.0" left="2.0" right="2.0" top="2.0" />
@@ -74,7 +74,7 @@
         <VBox fx:id="buttonVbox" alignment="CENTER" spacing="20.0">
             <children>
                 <Button fx:id="acceptButton" mnemonicParsing="false" text="Accepter" />
-            <Button fx:id="cancelButton" mnemonicParsing="false" text="Refuser" />
+                <Button fx:id="cancelButton" mnemonicParsing="false" text="Refuser" />
             </children>
         </VBox>
     </children>
