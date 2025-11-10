@@ -20,6 +20,7 @@
           <Menu mnemonicParsing="false" text="App." fx:id="fileMenu">
             <items>
               <MenuItem mnemonicParsing="false" onAction="#onClose" text="Fermer" />
+              <MenuItem mnemonicParsing="false" onAction="#logOff" text="Se déconnecter" />
             </items>
           </Menu>
           <!-- <Menu mnemonicParsing="false" text="Help">

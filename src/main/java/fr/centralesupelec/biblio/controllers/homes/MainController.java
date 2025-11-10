@@ -5,6 +5,7 @@ import fr.centralesupelec.biblio.controllers.searchers.SearchEditionController;
 import fr.centralesupelec.biblio.sql_dataclasses.AdminPermissions;
 import fr.centralesupelec.biblio.sql_dataclasses.User;
 import fr.centralesupelec.biblio.utils.LocalCache;
+import fr.centralesupelec.biblio.utils.Logs;
 import fr.centralesupelec.biblio.utils.Popup;
 import javafx.application.Platform;
 import javafx.collections.ObservableList;
@@ -138,5 +139,32 @@ public class MainController extends HomeController {
     @FXML
     private void onClose(){
         Platform.exit();
+    }
+
+    @FXML
+    private void logOff(){
+        // Close main window, and start the login one.
+        // Code repetition for window change, TODO factorize in util class
+
+        LocalCache.currentUser = null; // just in case
+
+        try {
+
+            FXMLLoader fxmlLoader = new FXMLLoader(LibraryApplication.class.getResource("login-view.fxml"));
+            Parent root1 = fxmlLoader.load();
+            Stage stage = new Stage();
+            stage.initModality(Modality.APPLICATION_MODAL);
+            stage.initStyle(StageStyle.UNDECORATED); // TODO Maybe change it when styling the app?
+            stage.setTitle("Login");
+            stage.setScene(new Scene(root1));
+            stage.show();
+
+        } catch (IOException e) {
+            Logs.error(e);
+            Popup.error("Could not load the login view" + e.getMessage());
+        } finally {
+            // Staying in this state after an exception is weird... Better close it all.
+            ((Stage) welcomeText.getScene().getWindow()).close();
+        }
     }
 }
