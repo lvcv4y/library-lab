@@ -138,6 +138,12 @@ public class MainController extends HomeController {
 
     @FXML
     private void onClose(){
+        /* Known bug:
+         * If the admin opens the admin main page, because of the Modality.NONE, they can still close the app
+         * and the admin page will still exist.
+         *
+         * TODO implement callback to close admin before closing main
+         */
         Platform.exit();
     }
 
@@ -145,6 +151,13 @@ public class MainController extends HomeController {
     private void logOff(){
         // Close main window, and start the login one.
         // Code repetition for window change, TODO factorize in util class
+
+        /* Known bug:
+         * If the admin opens the admin main page, because of the Modality.NONE, they can still logoff
+         * and the admin page will still exist.
+         *
+         * TODO implement callback to close admin before closing main
+         */
 
         LocalCache.currentUser = null; // just in case
 
