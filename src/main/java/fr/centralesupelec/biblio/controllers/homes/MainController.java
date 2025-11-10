@@ -41,8 +41,10 @@ public class MainController extends HomeController {
         // Keep null if ya don't need it.
         // NEW_ITEMS("Nouveautés", false, null, null),
         SEARCH("Rechercher", true, "search-view.fxml", SearchEditionController.class),
+        CURRENT_BORROW_REQUESTS("Demandes en cours", false, "current-borrow-requests-view.fxml", null),
+        CURRENTLY_BORROWED("Mes emprunts", false, "currently-borrowed-view.fxml", null),
         BORROW_HISTORY("Mes anciennes réservations", false, "borrow-history-view.fxml", null),
-        CURRENT_BORROW_REQUESTS("Demandes en cours", false, "current-borrow-requests-view.fxml", null),;
+        ;
 
         private final String visibleName;
         private final boolean multipleTabs;

@@ -322,6 +322,23 @@ public class DatabaseAPI {
             return null;
         }
     }
+
+    public List<BorrowEntry> getCurrentlyBorrowedBy(int userId){
+        try {
+            return fetchEntries(
+                    BorrowEntry.class,
+                    String.format(
+                            "SELECT * FROM %s WHERE %s = ? AND %s = FALSE AND %s < NOW()",
+                            DatabaseTables.BORROW_HISTORY.getTableName(), DatabaseTables.BORROW_HISTORY.USER,
+                            DatabaseTables.BORROW_HISTORY.RETRIEVED, DatabaseTables.BORROW_HISTORY.START
+                    ),
+                    new SetVariable[]{SetVariable.get(userId)}
+            );
+        } catch (SQLException e){
+            Logs.error(e);
+            return null;
+        }
+    }
     
     public List<Contributor> getContributorsOfEdition(String isbn) {
         try {
@@ -594,7 +611,7 @@ public class DatabaseAPI {
         }
     }
 
-    /* This method is quite unoptimised, but i'm not sure i can make it any better */
+    /* This method is quite unoptimised, but I'm not sure I can make it any better */
     public List<PhysicalBook> getPhysicalBooksAvailableBetween(String isbn, Date start, Date end) {
         try {
             List<PhysicalBook> unavailable = fetchEntries(
@@ -615,7 +632,10 @@ public class DatabaseAPI {
                     }
             );
 
-            return getRows(PhysicalBook.class).stream().filter(p -> !unavailable.contains(p)).toList();
+            return getRows(PhysicalBook.class).stream()
+                    .filter(p -> p.edition().isbn().equals(isbn))
+                    .filter(p -> !unavailable.contains(p))
+                    .toList();
 
         } catch (SQLException e) {
             Logs.error(e);
@@ -684,7 +704,7 @@ public class DatabaseAPI {
 
     public boolean canUserBorrowAnotherBook(User user) {
 
-        // Maybe could be optimised with a count and a cross product..
+        // Maybe could be optimised with a count and a cross product...
         List<BorrowRequest> reqs;
         List<BorrowEntry> borrowed;
         try {
