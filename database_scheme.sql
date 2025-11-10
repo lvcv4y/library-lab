@@ -100,7 +100,7 @@ CREATE TABLE `user` (
 CREATE TABLE `book` (
     `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `title` VARCHAR(255) NOT NULL,
-    `first_release_year` YEAR NOT NULL,
+    `first_release_year` SMALLINT UNSIGNED NOT NULL,
     PRIMARY KEY (`id`)
 );
 
@@ -206,82 +206,178 @@ CREATE TABLE `author_book` (
             ON DELETE CASCADE ON UPDATE CASCADE
 );
 
--- -----------------------------
--- Sample data for debugging
--- -----------------------------
+-- --------------------------------------
+-- Sample data for debugging, thanks chat
+-- --------------------------------------
 
 -- admin_permission
 INSERT INTO `admin_permission` (`name`, `description`) VALUES
-    ('super_admin', 'Full access to all operations'),
-    ('moderator', 'Can manage users and borrow requests');
+    ('admin', 'Full access to all operations.'),
+    ('none', 'No permission. Same as null value.');
 
--- borrow_group
+-- ============================================================
+-- TABLE: borrow_group
+-- ============================================================
 INSERT INTO `borrow_group` (`name`, `max_amount`, `max_duration`) VALUES
-    ("Default", 5, 30),
-    ("Trusted", 10, 60);
+                                                                      ('Standard', 5, 30),
+                                                                      ('Premium', 10, 60);
 
--- user
+-- ============================================================
+-- TABLE: user
+-- ============================================================
 INSERT INTO `user` (`email`, `first_name`, `last_name`, `password`, `permission`, `borrow_group`) VALUES
-    ('alice@example.com', 'Alice', 'Wonderland', 'e3afed0047b08059d0fada10f400c1e5', 1, 1),
-    ('bob@example.com', 'Bob', 'Builder', '5f4dcc3b5aa765d61d8327deb882cf99', NULL, 2);
+                                                                                                      ('admin@library.com', 'Alice', 'Dupont', SHA2('adminpass', 256), 1, 2),
+                                                                                                      ('bob@example.com', 'Bob', 'Martin', SHA2('bobpass', 256), NULL, 1),
+                                                                                                      ('claire@example.com', 'Claire', 'Durand', SHA2('clairepass', 256), NULL, 1),
+                                                                                                      ('david@example.com', 'David', 'Moreau', SHA2('davidpass', 256), NULL, 1),
+                                                                                                      ('emma@example.com', 'Emma', 'Leroy', SHA2('emmapass', 256), NULL, 2);
 
--- keyword
-INSERT INTO `keyword` (`word`) VALUES
-    ('Fantasy'),
-    ('Science Fiction'),
-    ('Programming'),
-    ('History');
-
--- writer
+-- ============================================================
+-- TABLE: writer
+-- ============================================================
 INSERT INTO `writer` (`first_name`, `last_name`, `birthdate`) VALUES
-    ('J.K.', 'Rowling', '1965-07-31'),
-    ('Isaac', 'Asimov', '1920-01-02');
+                                                                  ('Jules', 'Verne', '1828-02-08'),
+                                                                  ('H. G.', 'Wells', '1866-09-21'),
+                                                                  ('Mary', 'Shelley', '1797-08-30'),
+                                                                  ('George', 'Orwell', '1903-06-25'),
+                                                                  ('Aldous', 'Huxley', '1894-07-26'),
+                                                                  ('Isaac', 'Asimov', '1920-01-02'),
+                                                                  ('Arthur', 'Clarke', '1917-12-16');
 
--- contributors
+-- ============================================================
+-- TABLE: contributors
+-- ============================================================
 INSERT INTO `contributors` (`first_name`, `last_name`) VALUES
-    ('John', 'Doe'),
-    ('Jane', 'Smith');
+                                                           ('Jean', 'Lefèvre'),
+                                                           ('Anna', 'Blake'),
+                                                           ('Sophie', 'Lambert'),
+                                                           ('Marc', 'Dubois'),
+                                                           ('Laura', 'Petit');
 
--- book
+-- ============================================================
+-- TABLE: keyword
+-- ============================================================
+INSERT INTO `keyword` (`word`) VALUES
+                                   ('Science-fiction'),
+                                   ('Aventure'),
+                                   ('Utopie'),
+                                   ('Classique'),
+                                   ('Roman'),
+                                   ('Technologie'),
+                                   ('Exploration'),
+                                   ('Dystopie');
+
+-- ============================================================
+-- TABLE: book
+-- ============================================================
 INSERT INTO `book` (`title`, `first_release_year`) VALUES
-    ('Harry Potter and the Philosopher''s Stone', 1997),
-    ('Foundation', 1951);
+                                                       ('Vingt mille lieues sous les mers', 1870),
+                                                       ('La machine à explorer le temps', 1895),
+                                                       ('Frankenstein', 1818),
+                                                       ('1984', 1949),
+                                                       ('Le Meilleur des mondes', 1932),
+                                                       ('Fondation', 1951),
+                                                       ('Les Enfants d\'Icare', 1953),
+('De la Terre à la Lune', 1865),
+('L\'île mystérieuse', 1874),
+                                                       ('La Guerre des mondes', 1898);
 
--- edition
+-- ============================================================
+-- TABLE: edition
+-- ============================================================
 INSERT INTO `edition` (`isbn`, `editor`, `release_year`, `book`) VALUES
-    ('9780747532699', 'Bloomsbury', 1997, 1),
-    ('9780553293357', 'Gnome Press', 1951, 2);
+                                                                     ('9782070612758', 'Gallimard', 2010, 1),
+                                                                     ('9782253006329', 'Livre de Poche', 1995, 1),
+                                                                     ('9782070373796', 'Gallimard', 2001, 2),
+                                                                     ('9782070368228', 'Gallimard', 1999, 3),
+                                                                     ('9782070368229', 'Penguin Classics', 2018, 3),
+                                                                     ('9782070363629', 'Gallimard', 2000, 4),
+                                                                     ('9782253006328', 'Livre de Poche', 2005, 5),
+                                                                     ('9782070363612', 'HarperCollins', 2012, 6),
+                                                                     ('9782070363613', 'Folio SF', 2008, 7),
+                                                                     ('9782070363614', 'Gallimard', 2006, 8);
 
--- book_keyword (many-to-many)
-INSERT INTO `book_keyword` (`book`, `keyword`) VALUES
-    (1, 1), -- Harry Potter -> Fantasy
-    (2, 2); -- Foundation -> Science Fiction
-
--- contributions (many-to-many)
-INSERT INTO `contributions` (`contributor`, `isbn`) VALUES
-    (1, '9780747532699'),
-    (2, '9780553293357');
-
--- author_book (many-to-many)
-INSERT INTO `author_book` (`writer`, `book`) VALUES
-    (1, 1),
-    (2, 2);
-
--- stock
+-- ============================================================
+-- TABLE: stock (exemplaires physiques)
+-- ============================================================
 INSERT INTO `stock` (`condition`, `additional_info`, `isbn`) VALUES
-    ('New', NULL, '9780747532699'),
-    ('Used - good', 'Slightly worn cover', '9780553293357');
+                                                                 ('Bon état', 'Ancienne édition, couverture usée', '9782070612758'),
+                                                                 ('Neuf', NULL, '9782070612758'),
+                                                                 ('Usé', 'Pages jaunies', '9782253006329'),
+                                                                 ('Bon état', NULL, '9782070373796'),
+                                                                 ('Très bon état', NULL, '9782070368228'),
+                                                                 ('Neuf', NULL, '9782070368229'),
+                                                                 ('Bon état', NULL, '9782070363629'),
+                                                                 ('Très bon état', NULL, '9782253006328'),
+                                                                 ('Neuf', NULL, '9782070363612'),
+                                                                 ('Neuf', 'Exemplaire dédicacé', '9782070363613'),
+                                                                 ('Bon état', NULL, '9782070363613'),
+                                                                 ('Usé', 'Coins abîmés', '9782070363614'),
+                                                                 ('Bon état', NULL, '9782070363614'),
+                                                                 ('Bon état', NULL, '9782070363614'),
+                                                                 ('Neuf', NULL, '9782070363614');
 
--- borrow_request
-INSERT INTO `borrow_request` (`sent_date`, `status`, `isbn`, `user`) VALUES
-    ('2025-10-10', 'pending', '9780747532699', 1),
-    ('2025-10-11', 'approved', '9780553293357', 2);
+-- ============================================================
+-- TABLE: author_book (liens auteurs ↔ livres)
+-- ============================================================
+INSERT INTO `author_book` (`writer`, `book`) VALUES
+                                                 (1, 1),  -- Jules Verne - Vingt mille lieues sous les mers
+                                                 (1, 8),  -- Jules Verne - De la Terre à la Lune
+                                                 (1, 9),  -- Jules Verne - L'île mystérieuse
+                                                 (2, 2),  -- H.G. Wells - La machine à explorer le temps
+                                                 (2, 10), -- H.G. Wells - La Guerre des mondes
+                                                 (3, 3),  -- Mary Shelley - Frankenstein
+                                                 (4, 4),  -- George Orwell - 1984
+                                                 (5, 5),  -- Aldous Huxley - Le Meilleur des mondes
+                                                 (6, 6),  -- Isaac Asimov - Fondation
+                                                 (7, 7),  -- Arthur Clarke - Les Enfants d'Icare
+                                                 (6, 7);  -- Clarke + Asimov collaboration
 
--- borrow_history
+-- ============================================================
+-- TABLE: contributions (contributeurs des éditions)
+-- ============================================================
+INSERT INTO `contributions` (`contributor`, `isbn`) VALUES
+                                                        (1, '9782070612758'),  -- Jean Lefèvre - préface
+                                                        (2, '9782070368228'),  -- Anna Blake - traductrice
+                                                        (3, '9782070368229'),  -- Sophie Lambert - annotations
+                                                        (4, '9782070363612'),  -- Marc Dubois - relecture
+                                                        (5, '9782070363613'),  -- Laura Petit - postface
+                                                        (1, '9782070363614');  -- Jean Lefèvre - introduction
+
+-- ============================================================
+-- TABLE: book_keyword
+-- ============================================================
+INSERT INTO `book_keyword` (`book`, `keyword`) VALUES
+                                                   (1, 1), (1, 2), (1, 4),   -- Science-fiction, Aventure, Classique
+                                                   (2, 1), (2, 7), (2, 4),
+                                                   (3, 1), (3, 5), (3, 4),
+                                                   (4, 8), (4, 4),
+                                                   (5, 3), (5, 8),
+                                                   (6, 1), (6, 6),
+                                                   (7, 1), (7, 6),
+                                                   (8, 1), (8, 2),
+                                                   (9, 1), (9, 2),
+                                                   (10, 1), (10, 7);
+
+-- ============================================================
+-- TABLE: borrow_history (historique d'emprunts)
+-- ============================================================
 INSERT INTO `borrow_history` (`start`, `due_to`, `retrieved`, `stock_id`, `user`) VALUES
-    ('2025-09-01', '2025-09-30', 1, 1, 1),
-    ('2025-10-01', '2025-10-30', 0, 2, 2);
+                                                                                      ('2025-10-01', '2025-10-30', TRUE, 1, 2),
+                                                                                      ('2025-10-05', '2025-11-05', FALSE, 3, 3),
+                                                                                      ('2025-09-15', '2025-10-15', TRUE, 4, 4),
+                                                                                      ('2025-10-20', '2025-11-20', FALSE, 5, 5);
 
--- blacklist_sanction
+-- ============================================================
+-- TABLE: borrow_request
+-- ============================================================
+INSERT INTO `borrow_request` (`sent_date`, `status`, `isbn`, `user`) VALUES
+                                                                         ('2025-10-15', 'approved', '9782070368228', 3),
+                                                                         ('2025-10-25', 'pending', '9782070363613', 4),
+                                                                         ('2025-11-01', 'denied', '9782070363614', 2);
+
+-- ============================================================
+-- TABLE: blacklist_sanction
+-- ============================================================
 INSERT INTO `blacklist_sanction` (`start`, `end`, `description`, `user`) VALUES
-    ('2025-08-01', '2025-08-15', 'Late return of borrowed book', 2);
+    ('2025-09-01', '2025-09-15', 'Retard de restitution de livre', 4);
