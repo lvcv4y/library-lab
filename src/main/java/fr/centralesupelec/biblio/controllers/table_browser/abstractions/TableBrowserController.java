@@ -19,7 +19,6 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 import java.util.List;
 
-// TODO make ChoiceBox for enums
 public abstract class TableBrowserController<T> {
 
     // Inner classes
