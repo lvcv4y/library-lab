@@ -9,6 +9,7 @@ import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
+import javafx.stage.Stage;
 
 /**
  * This is widely inspired by the main page (I'm a very bad UX/UI designer).
@@ -72,6 +73,20 @@ public class AdminController extends HomeController {
 
     @FXML
     private TabPane tabPane;
+
+    private final Stage parentStage;
+    public AdminController(Stage parentStage) {
+        this.parentStage = parentStage;
+    }
+
+    @Override
+    @FXML
+    protected void initialize(){
+        super.initialize();
+        parentStage.showingProperty().addListener((observable, oldValue, newValue) -> {
+            if(!newValue) ((Stage) tabPane.getScene().getWindow()).close();
+        });
+    }
 
     @FXML
     public void onListClicked(MouseEvent mouseEvent) {

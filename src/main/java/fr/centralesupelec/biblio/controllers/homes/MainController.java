@@ -94,6 +94,8 @@ public class MainController extends HomeController {
             item.setOnAction(e -> {
                 try {
                     FXMLLoader fxmlLoader = new FXMLLoader(LibraryApplication.class.getResource("admin-main-view.fxml"));
+                    fxmlLoader.setController(new AdminController(((Stage) welcomeText.getScene().getWindow())));
+
                     Parent root1 = fxmlLoader.load();
                     Stage stage = new Stage();
                     stage.initModality(Modality.NONE);
@@ -138,12 +140,6 @@ public class MainController extends HomeController {
 
     @FXML
     private void onClose(){
-        /* Known bug:
-         * If the admin opens the admin main page, because of the Modality.NONE, they can still close the app
-         * and the admin page will still exist.
-         *
-         * TODO implement callback to close admin before closing main
-         */
         Platform.exit();
     }
 
@@ -151,13 +147,6 @@ public class MainController extends HomeController {
     private void logOff(){
         // Close main window, and start the login one.
         // Code repetition for window change, TODO factorize in util class
-
-        /* Known bug:
-         * If the admin opens the admin main page, because of the Modality.NONE, they can still logoff
-         * and the admin page will still exist.
-         *
-         * TODO implement callback to close admin before closing main
-         */
 
         LocalCache.currentUser = null; // just in case
 
